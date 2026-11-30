@@ -1,0 +1,11 @@
+INSERT OR IGNORE INTO users (id, legacy_id, nickname, disabled, created_at, updated_at) VALUES
+  ('00000000-0000-4000-8000-000000000010', '10001', '测试用户 A', 0, '2026-11-26T00:00:00.000Z', '2026-11-26T00:00:00.000Z'),
+  ('00000000-0000-4000-8000-000000000011', '10002', '测试用户 B', 0, '2026-11-26T00:00:00.000Z', '2026-11-26T00:00:00.000Z');
+
+INSERT OR IGNORE INTO user_identities (provider, subject, user_id, created_at) VALUES
+  ('cloudflare-access', 'one@example.test', '00000000-0000-4000-8000-000000000010', '2026-11-26T00:00:00.000Z'),
+  ('cloudflare-access', 'two@example.test', '00000000-0000-4000-8000-000000000011', '2026-11-26T00:00:00.000Z');
+
+INSERT OR IGNORE INTO ledger_members (ledger_id, user_id, role, created_at) VALUES
+  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000010', 'member', '2026-11-26T00:00:00.000Z'),
+  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000011', 'member', '2026-11-26T00:00:00.000Z');

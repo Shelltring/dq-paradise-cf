@@ -1,0 +1,13 @@
+.DS_Store
+.superpowers/
+node_modules/
+dist/
+dist-types/
+.wrangler/
+.dev.vars
+migration/out/
+backups/
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo

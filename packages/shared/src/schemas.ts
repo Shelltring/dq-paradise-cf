@@ -1,0 +1,133 @@
+import { z } from 'zod';
+import { isIsoDate } from './validation';
+
+export const CATEGORY_COLOR_KEYS = [
+  'sage',
+  'teal',
+  'blue',
+  'amber',
+  'terracotta',
+  'plum',
+  'rose',
+  'slate',
+] as const;
+
+export const CATEGORY_ICON_KEYS = [
+  'utensils',
+  'home',
+  'transport',
+  'shopping',
+  'gift',
+  'salary',
+  'coffee',
+  'more',
+] as const;
+
+export function normalizeCategoryName(value: string): string {
+  return value.trim().replace(/\s+/g, ' ');
+}
+
+export const categoryNameSchema = z.string()
+  .transform(normalizeCategoryName)
+  .pipe(z.string().min(1).max(32));
+
+export const categoryInputSchema = z.object({
+  kind: z.enum(['expense', 'income']),
+  name: categoryNameSchema,
+  colorKey: z.enum(CATEGORY_COLOR_KEYS),
+  iconKey: z.enum(CATEGORY_ICON_KEYS),
+  sortOrder: z.number().int().min(0).max(9999).optional(),
+});
+
+export const categoryUpdateSchema = categoryInputSchema.extend({
+  id: z.string().uuid(),
+});
+
+export const categoryIdSchema = z.object({
+  id: z.string().uuid(),
+});
+
+export const categorySetActiveSchema = z.object({
+  id: z.string().uuid(),
+  isActive: z.boolean(),
+});
+
+export const categoryListQuerySchema = z.object({
+  kind: z.enum(['expense', 'income']).optional(),
+  include_inactive: z.enum(['true', 'false']).optional(),
+});
+
+export const createBillInputSchema = z.object({
+  kind: z.enum(['expense', 'income']),
+  categoryId: z.string().uuid(),
+  amount: z.string().regex(/^\d{1,9}(?:\.\d{1,2})?$/),
+  occurredOn: z.string().refine(isIsoDate, '日期不合法'),
+  note: z.string().trim().max(255).optional(),
+  payChannel: z.string().trim().max(10).optional(),
+  confirmFuture: z.boolean().optional(),
+});
+
+export const updateBillInputSchema = createBillInputSchema.extend({
+  id: z.string().uuid(),
+});
+
+export const billIdSchema = z.object({
+  id: z.string().uuid(),
+});
+
+const MAX_BILL_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / 100);
+
+export const billListQuerySchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  kind: z.enum(['expense', 'income']).optional(),
+  categoryId: z.string().uuid().optional(),
+  creatorId: z.string().uuid().optional(),
+  page: z.number().int().min(1).max(MAX_BILL_PAGE).optional(),
+  pageSize: z.number().int().min(1).max(100).optional(),
+});
+
+const pageParamSchema = z.string()
+  .regex(/^[1-9]\d*$/)
+  .transform(Number)
+  .pipe(z.number().int().min(1));
+const billPageParamSchema = pageParamSchema.pipe(z.number().int().max(MAX_BILL_PAGE));
+
+export const billListHttpQuerySchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  kind: z.enum(['expense', 'income']).optional(),
+  category_id: z.string().uuid().optional(),
+  creator_id: z.string().uuid().optional(),
+  page: billPageParamSchema.optional(),
+  page_size: pageParamSchema.pipe(z.number().int().max(100)).optional(),
+});
+
+const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const isoDateSchema = z.string().refine(isIsoDate, '日期不合法');
+const billKindSchema = z.enum(['expense', 'income']);
+
+export const dashboardHttpQuerySchema = z.object({
+  month: monthSchema.optional(),
+});
+
+export const trendHttpQuerySchema = z.object({
+  start_date: isoDateSchema,
+  end_date: isoDateSchema,
+  granularity: z.enum(['day', 'month', 'year']),
+  kind: billKindSchema.optional(),
+});
+
+export const categoryStatsHttpQuerySchema = z.object({
+  start_date: isoDateSchema,
+  end_date: isoDateSchema,
+  kind: billKindSchema,
+});
+
+export const monthCompareHttpQuerySchema = z.object({
+  month_a: monthSchema,
+  month_b: monthSchema,
+  kind: billKindSchema,
+});
+
+export const periodCompareHttpQuerySchema = z.object({
+  granularity: z.enum(['month', 'year']),
+});

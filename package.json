@@ -1,0 +1,60 @@
+{
+  "name": "tuanzi-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/worker",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": ">=22.12 <23"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,worker -c green,cyan \"npm:dev:web\" \"npm:dev:worker\"",
+    "dev:web": "npm run dev -w @tuanzi/web",
+    "dev:worker": "wrangler dev",
+    "build": "npm run build -w @tuanzi/web && npm run build -w @tuanzi/worker",
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p apps/worker/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:migration": "python3 -m unittest discover -s tests/migration -p 'test_*.py'",
+    "migrate:dry-run": "python3 -m scripts.migration.apply",
+    "migrate:apply:sqlite": "python3 -m scripts.migration.apply",
+    "migrate:apply:d1": "python3 -m scripts.migration.apply",
+    "test:backup": "python3 -m unittest discover -s tests/backup -p 'test_*.py'",
+    "backup:export:d1": "wrangler d1 export",
+    "backup:export:sqlite": "python3 -m scripts.backup.export_sqlite",
+    "backup:restore": "python3 -m scripts.backup.restore_json",
+    "test:e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "seed:identities": "node scripts/seed-identities.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply tuanzi-ledger --local",
+    "db:migrate:remote": "wrangler d1 migrations apply tuanzi-ledger --remote",
+    "db:seed:local": "wrangler d1 execute tuanzi-ledger --local --file tests/fixtures/dev-seed.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261123.1",
+    "@playwright/test": "^1.56.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.18.6",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "better-sqlite3": "^12.2.0",
+    "concurrently": "^9.2.1",
+    "jsdom": "^27.0.1",
+    "lighthouse": "^12.8.2",
+    "sharp": "^0.34.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "vite-plugin-pwa": "^1.0.1",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.42.2"
+  }
+}

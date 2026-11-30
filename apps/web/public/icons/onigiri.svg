@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="onigiri-title">
+  <title id="onigiri-title">团子记账饭团图标</title>
+  <rect width="512" height="512" rx="112" fill="#D5E6DC"/>
+  <g id="onigiri-foreground">
+    <ellipse cx="256" cy="396" rx="126" ry="22" fill="#234D41" opacity="0.12"/>
+    <path d="M256 84c-30 0-56 18-76 48L98 282c-18 28-7 62 20 75 23 11 50 3 70-18l34-36c17 18 39 27 63 27s46-9 63-27l34 36c20 21 47 29 70 18 27-13 38-47 20-75L332 132c-20-30-46-48-76-48Z" fill="#FBFEFC"/>
+    <path d="M256 84c-30 0-56 18-76 48L98 282c-18 28-7 62 20 75 23 11 50 3 70-18l18-19c-8-67-11-135-9-204 8-15 26-32 59-32Z" fill="#F2F7F4" opacity="0.72"/>
+    <rect x="205" y="270" width="102" height="100" rx="26" fill="#234D41"/>
+    <path d="M222 286h68" stroke="#3F6A58" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+    <ellipse cx="217" cy="220" rx="15" ry="9" fill="#E8A286" opacity="0.75"/>
+    <ellipse cx="295" cy="220" rx="15" ry="9" fill="#E8A286" opacity="0.75"/>
+    <path d="M231 202c5-7 11-7 16 0M265 202c5-7 11-7 16 0" fill="none" stroke="#234D41" stroke-width="9" stroke-linecap="round"/>
+    <path d="M242 231c8 11 20 11 28 0" fill="none" stroke="#234D41" stroke-width="8" stroke-linecap="round"/>
+    <path d="m160 166 12-8m168 8-12-8" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+  </g>
+</svg>
