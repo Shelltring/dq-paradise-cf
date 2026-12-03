@@ -66,13 +66,15 @@ def normalized_tables(normalized: dict[str, Any]) -> dict[str, list[dict[str, An
     }
 
 
-def write_sql_file(path: Path, tables: dict[str, list[dict[str, Any]]], include_bills: bool) -> None:
-    lines = ["PRAGMA foreign_keys = ON;", "BEGIN TRANSACTION;"]
+def write_sql_file(path: Path, tables: dict[str, list[dict[str, Any]]], include_bills: bool,
+                   transactional: bool = True) -> None:
+    lines = ["PRAGMA foreign_keys = ON;", "BEGIN TRANSACTION;"] if transactional else []
     for table, rows in tables.items():
         if table == "bills" and not include_bills:
             continue
         lines.extend(insert_sql(table, row) for row in rows)
-    lines.append("COMMIT;")
+    if transactional:
+        lines.append("COMMIT;")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -85,7 +87,7 @@ def write_batches(output: Path, bills: list[dict[str, Any]]) -> list[str]:
     for start in range(0, len(bills), BATCH_SIZE):
         chunk = bills[start:start + BATCH_SIZE]
         name = f"bills-{start // BATCH_SIZE + 1:04d}.sql"
-        write_sql_file(batch_dir / name, {"bills": chunk}, include_bills=True)
+        write_sql_file(batch_dir / name, {"bills": chunk}, include_bills=True, transactional=False)
         names.append(name)
     return names
 
@@ -98,8 +100,8 @@ def write_outputs(source_path: str | Path, normalized: dict[str, Any], output_di
     reference = reference_date or normalized["reference_date"]
     tables = normalized_tables(normalized)
     batches = write_batches(output, tables["bills"])
-    write_sql_file(output / "base.sql", tables, include_bills=False)
-    write_sql_file(output / "import.sql", tables, include_bills=True)
+    write_sql_file(output / "base.sql", tables, include_bills=False, transactional=False)
+    write_sql_file(output / "import.sql", tables, include_bills=True, transactional=True)
     with (output / "issues.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=ISSUE_FIELDS, extrasaction="ignore")
         writer.writeheader()

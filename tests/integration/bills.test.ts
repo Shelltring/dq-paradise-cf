@@ -291,6 +291,7 @@ describe('BillService', () => {
     });
     expect(filtered.items.map((bill) => bill.occurredOn)).toEqual(['2026-01-10', '2026-01-08']);
     expect(filtered.total).toBe(2);
+    expect(filtered.summary).toEqual({ totalCount: 2, incomeCents: 0, expenseCents: 400 });
 
     const paged = await service.list(principalA, {
       month: '2026-01',
@@ -301,6 +302,25 @@ describe('BillService', () => {
     expect(paged).toMatchObject({ total: 3, page: 2, pageSize: 1 });
     expect(paged.items).toHaveLength(1);
     expect(paged.items[0]?.occurredOn).toBe('2026-01-09');
+  });
+
+  it('filters by an inclusive date range and rejects reversed ranges', async () => {
+    const { principalA, service } = await createServiceHarness();
+    await service.create(principalA, billInput({ amount: '1.00', occurredOn: '2026-01-05' }));
+    await service.create(principalA, billInput({ amount: '2.00', occurredOn: '2026-01-20' }));
+    await service.create(principalA, billInput({ amount: '3.00', occurredOn: '2026-02-01' }));
+
+    const filtered = await service.list(principalA, {
+      startDate: '2026-01-01',
+      endDate: '2026-01-15',
+      kind: 'expense',
+    });
+    expect(filtered.items.map((bill) => bill.occurredOn)).toEqual(['2026-01-05']);
+
+    await expect(service.list(principalA, {
+      startDate: '2026-02-01',
+      endDate: '2026-01-01',
+    })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('rejects page values whose offset exceeds the safe integer range', async () => {

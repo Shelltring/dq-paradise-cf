@@ -4,8 +4,12 @@ import { isIsoDate } from './validation';
 export const CATEGORY_COLOR_KEYS = [
   'sage',
   'teal',
+  'mint',
   'blue',
+  'ocean',
+  'violet',
   'amber',
+  'sand',
   'terracotta',
   'plum',
   'rose',
@@ -20,12 +24,23 @@ export const CATEGORY_ICON_KEYS = [
   'gift',
   'salary',
   'coffee',
+  'heart',
+  'book',
+  'medical',
+  'phone',
+  'pet',
+  'travel',
   'more',
 ] as const;
 
 export function normalizeCategoryName(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
+
+export const loginInputSchema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(1).max(128),
+});
 
 export const categoryNameSchema = z.string()
   .transform(normalizeCategoryName)
@@ -77,14 +92,32 @@ export const billIdSchema = z.object({
 
 const MAX_BILL_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / 100);
 
+const billDateRange = {
+  startDate: z.string().refine(isIsoDate, '开始日期不合法').optional(),
+  endDate: z.string().refine(isIsoDate, '结束日期不合法').optional(),
+};
+
+function validateDateRange(
+  value: { startDate?: string | undefined; endDate?: string | undefined },
+  context: z.RefinementCtx,
+): void {
+  if (Boolean(value.startDate) !== Boolean(value.endDate)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: '开始和结束日期必须同时提供' });
+  }
+  if (value.startDate && value.endDate && value.startDate > value.endDate) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: '开始日期不能晚于结束日期' });
+  }
+}
+
 export const billListQuerySchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  ...billDateRange,
   kind: z.enum(['expense', 'income']).optional(),
   categoryId: z.string().uuid().optional(),
   creatorId: z.string().uuid().optional(),
   page: z.number().int().min(1).max(MAX_BILL_PAGE).optional(),
   pageSize: z.number().int().min(1).max(100).optional(),
-});
+}).superRefine(validateDateRange);
 
 const pageParamSchema = z.string()
   .regex(/^[1-9]\d*$/)
@@ -94,11 +127,20 @@ const billPageParamSchema = pageParamSchema.pipe(z.number().int().max(MAX_BILL_P
 
 export const billListHttpQuerySchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  start_date: z.string().refine(isIsoDate, '开始日期不合法').optional(),
+  end_date: z.string().refine(isIsoDate, '结束日期不合法').optional(),
   kind: z.enum(['expense', 'income']).optional(),
   category_id: z.string().uuid().optional(),
   creator_id: z.string().uuid().optional(),
   page: billPageParamSchema.optional(),
   page_size: pageParamSchema.pipe(z.number().int().max(100)).optional(),
+}).superRefine((value, context) => {
+  if (Boolean(value.start_date) !== Boolean(value.end_date)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: '开始和结束日期必须同时提供' });
+  }
+  if (value.start_date && value.end_date && value.start_date > value.end_date) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: '开始日期不能晚于结束日期' });
+  }
 });
 
 const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);

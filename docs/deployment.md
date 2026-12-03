@@ -87,35 +87,33 @@ npx wrangler d1 info tuanzi-ledger
 
 ## 3. 配置生产环境变量
 
-生产环境需要明确设置：
-
-```text
-ENVIRONMENT=production
-```
-
-推荐在 Cloudflare Dashboard 设置：
-
-1. Workers & Pages → `tuanzi-ledger` → Settings → Variables and Secrets。
-2. 新增普通变量 `ENVIRONMENT=production`。
-3. 不要设置可用的 `DEV_USER_LEGACY_ID`。生产环境不应使用开发身份。
-4. 保存后重新部署 Worker。
-
-也可以写入 `wrangler.jsonc`：
+`wrangler.jsonc` 中的生产配置应包含：
 
 ```jsonc
 "vars": {
-  "ENVIRONMENT": "production"
+  "ENVIRONMENT": "production",
+  "AUTH_MODE": "password"
 }
 ```
 
-本地开发时通过 `.dev.vars` 覆盖为：
+应用内登录还需要五个 Worker secret：
+
+- `AUTH_USER_1_EMAIL`
+- `AUTH_USER_1_PASSWORD`
+- `AUTH_USER_2_EMAIL`
+- `AUTH_USER_2_PASSWORD`
+- `SESSION_SECRET`
+
+这些值不要写进 `wrangler.jsonc`、`.dev.vars` 或 Git。下一节使用钥匙串和 Wrangler secrets 设置。
+
+本地开发通过 `.dev.vars` 保持：
 
 ```text
 ENVIRONMENT=local
 DEV_USER_LEGACY_ID=10001
 ```
 
-`.dev.vars` 不得提交，也不得把本地开发身份配置到生产。
+`ENVIRONMENT=local` 时 Worker 固定使用开发身份，不需要生产密码。
 
 ## 4. 创建 schema
 
@@ -129,6 +127,7 @@ npm run db:migrate:remote
 - 两位用户与成员关系表。
 - 两个系统「其他」分类。
 - 账单、分类、统计索引和 `migration_runs`。
+- `auth_login_attempts` 登录失败限流表。
 
 检查迁移状态：
 
@@ -180,7 +179,7 @@ INSERT INTO ledger_members (ledger_id, user_id, role, created_at) VALUES
 
 把占位 UUID 和时间替换为真实值。不要在命令中写入密码、令牌或邮箱以外的敏感信息。
 
-## 6. 绑定 Cloudflare Access 身份
+## 6. 绑定登录邮箱身份
 
 有历史数据时，旧 `dq_user.id` 就是 `users.legacy_id`。例如：
 
@@ -211,41 +210,62 @@ npm run seed:identities -- \
 - 预检两位旧用户存在。
 - 写入后核对两条 `user_identities`，失败时以非零状态退出。
 
-旧密码、盐、手机号、邮箱、头像不迁移；这里的邮箱只用于 Access 身份映射。
+旧密码、盐、手机号、邮箱、头像不迁移；这里的邮箱是应用内登录标识，不迁移旧密码。
 
-## 7. 配置 Cloudflare Access
+## 7. 配置应用内登录凭据
 
-### 7.1 先部署或先准备域名
+应用内登录不依赖 Cloudflare Zero Trust。它使用：
 
-Access 需要一个已绑定到 Worker 的域名。可以先完成第 8 节的首次部署，再绑定自定义域名，然后回来创建 Access 应用。
+- 邮箱 + 密码登录。
+- `HttpOnly`、`SameSite=Lax` 的 7 天签名会话 Cookie。
+- D1 登录失败限流，同一 IP/邮箱每分钟最多 5 次失败。
+- 密码和 `SESSION_SECRET` 只存放在 Cloudflare Worker secrets 和本机钥匙串。
 
-推荐使用独立子域名，例如：
+在 macOS 上自动生成强密码并写入钥匙串与 Cloudflare：
 
-```text
-ledger.example.com
+```bash
+npm run auth:setup-secrets -- \
+  --user1-email 'one@example.com' \
+  --user2-email 'two@example.com'
 ```
 
-在 Workers & Pages → `tuanzi-ledger` → Settings → Domains & Routes 添加 Custom Domain，并等待证书生效。
+脚本会生成：
 
-### 7.2 创建 Self-hosted 应用
+- 两位用户各 24 位随机密码。
+- 一个 64 位 `SESSION_SECRET`。
 
-1. 打开 Cloudflare Zero Trust。
-2. 进入 Access → Applications。
-3. 选择 Add an application → Self-hosted。
-4. Application name 填写 `团子记账`。
-5. 域名填写第 7.1 节的完整域名。
-6. 添加 Allow 策略，只允许两位成员邮箱。
-7. Session duration 设置为 7 天。
-8. 保存并确认应用状态为 Enabled。
+不会在终端、Git 或聊天中打印明文。读取密码：
 
-Access 放行后，Worker 才能从 `executionCtx.access.getIdentity()` 取得邮箱。应用内 `/api/auth/me` 会再校验邮箱是否映射到用户和共享账本成员。
+```bash
+security find-generic-password -s tuanzi-ledger -a 'one@example.com' -w
+security find-generic-password -s tuanzi-ledger -a 'two@example.com' -w
+```
 
-### 7.3 验证登录边界
+读取会话密钥：
 
-- 未登录访问 `/api/auth/me` 应被 Access 重定向到登录页，而不是返回账本数据。
-- 登录后 `/api/auth/me` 应返回当前用户和共享账本 ID。
-- 未加入白名单的邮箱即使能进入 Access 登录页，也不应获得应用数据。
-- `/cdn-cgi/access/logout` 用于登出。
+```bash
+security find-generic-password -s tuanzi-ledger -a SESSION_SECRET -w
+```
+
+如果不想使用 macOS 钥匙串，也可以手动设置五个 secret：
+
+```bash
+npx wrangler secret put AUTH_USER_1_EMAIL
+npx wrangler secret put AUTH_USER_1_PASSWORD
+npx wrangler secret put AUTH_USER_2_EMAIL
+npx wrangler secret put AUTH_USER_2_PASSWORD
+npx wrangler secret put SESSION_SECRET
+```
+
+登录邮箱必须与第 6 节 `user_identities` 中的小写邮箱完全一致。修改密码后，已有会话不会自动失效；如需立即让所有会话失效，轮换 `SESSION_SECRET` 并重新部署。
+
+### 7.1 登录边界
+
+- 未登录访问 `/api/auth/me` 返回 401。
+- `POST /api/auth/login` 只接受同源 JSON 请求。
+- 错误邮箱与错误密码返回同一条提示。
+- 连续失败触发 429，不记录密码、Cookie 或完整请求体。
+- 登出清除会话 Cookie 和当前用户离线缓存。
 
 ## 8. 构建与部署
 
@@ -262,20 +282,34 @@ npx wrangler deploy
 3. Worker 执行 `wrangler deploy --dry-run`，不会发布。
 4. 显式执行 `npx wrangler deploy` 才会上线。
 
+自定义域名写在 `wrangler.jsonc`：
+
+```jsonc
+"routes": [
+  {
+    "pattern": "ledger.example.com",
+    "custom_domain": true
+  }
+]
+```
+
+使用自定义域名后，Wrangler 默认关闭 `workers.dev` 路由。
+
 发布前确认：
 
 - `wrangler.jsonc` 中的 `database_id` 已替换。
 - `apps/web/dist` 和 `apps/web/dist/sw.js` 存在。
-- 生产变量 `ENVIRONMENT=production` 已设置。
-- Access 应用域名与实际访问域名一致。
+- 生产变量 `ENVIRONMENT=production`、`AUTH_MODE=password` 已设置。
+- 五个登录 secrets 已通过 `wrangler secret list` 确认存在。
+- 自定义域名已在 Cloudflare zone 中激活。
 - 当前 Wrangler 账号不会写到错误账号。
 
 ## 9. 发布后验收
 
 按顺序完成：
 
-1. 两位成员分别通过 Access 登录。
-2. `/api/auth/me` 返回正确昵称与共享账本。
+1. 两位成员分别使用邮箱和密码登录。
+2. `/api/auth/me` 返回正确昵称与共享账本；未登录返回 401。
 3. 新增一笔支出和一笔收入，确认创建人。
 4. 编辑金额、备注和日期，刷新后保持。
 5. 删除账单，确认列表和概览同步变化。
@@ -294,7 +328,7 @@ npx wrangler d1 list
 npx wrangler d1 info tuanzi-ledger
 ```
 
-日志不应记录 Cookie、Access 令牌、密码或完整备注；不要把日志贴到公开 issue。
+日志不应记录 Cookie、密码或完整备注；不要把日志贴到公开 issue。
 
 ## 10. 备份与回滚
 
@@ -346,28 +380,42 @@ npm run backup:restore -- \
 - 首次在线访问后，Service Worker 预缓存应用外壳。
 - 已访问的 API GET 按用户缓存；没有 `X-Tuanzi-Cache-Scope` 的请求不会写入共享缓存。
 - 离线时只显示最近快照；POST 不缓存、不排队、不重放。
-- 登出会先清空当前用户缓存和认证快照，再跳转 Access 登出。
+- 登出会先清空当前用户缓存和认证快照，再回到登录页。
 - 浏览器可能回收 Cache Storage；离线快照不能替代 JSON/D1 备份。
 - 发布新版本后，若浏览器仍显示旧资源，先确认 `sw.js` 已更新，再刷新或重新打开 PWA。
 
 ## 12. 常见问题
 
-### 403：当前身份尚未绑定账本成员
+### 登录提示“邮箱或密码不正确”
 
-Access 已放行，但邮箱没有对应 `user_identities`，或用户没有 `ledger_members`。检查：
+为了避免枚举账号，密码错误、邮箱不存在、用户已停用、邮箱未绑定 `user_identities` 或用户不属于账本都会返回同一提示。检查：
 
 ```bash
 npx wrangler d1 execute tuanzi-ledger --remote --command "
 SELECT provider, subject, user_id FROM user_identities ORDER BY subject;
+SELECT id, legacy_id, nickname, disabled FROM users ORDER BY legacy_id;
 SELECT ledger_id, user_id, role FROM ledger_members;
 "
+npx wrangler secret list
 ```
 
-确认邮箱已转小写、`legacy_id` 与用户匹配、共享账本 ID 为固定账本 ID。
+确认五个登录 secrets 存在、登录邮箱已转小写、用户未停用且拥有共享账本成员关系。
 
-### 401：没有 Access 身份
+### 429：登录失败次数过多
 
-检查 Access 应用是否启用、域名是否与访问域名一致、Worker 是否部署在 Access 保护的域名下，以及请求是否绕过 Access 直接访问 Worker。
+同一邮箱和客户端 IP 在 1 分钟内失败超过 5 次会被临时限流。等待窗口结束再试；不要通过删除限流表绕过生产保护。
+
+### 500：登录尚未配置
+
+说明 `SESSION_SECRET`、两个邮箱或两个密码 secret 没有完整设置。执行：
+
+```bash
+npm run auth:setup-secrets -- \
+  --user1-email 'one@example.com' \
+  --user2-email 'two@example.com'
+```
+
+或手动补齐五个 Wrangler secrets，然后重新部署。
 
 ### D1 database not found 或绑定错误
 
@@ -395,7 +443,8 @@ npx wrangler deploy
 ## 13. 安全清单
 
 - 不提交 `.dev.vars`、迁移输出、D1 导出、备份和 Lighthouse 报告。
-- 不把 Access 令牌、Cookie、密码、完整备注写入日志或 issue。
+- 不把会话 Cookie、登录密码、`SESSION_SECRET` 或完整备注写入日志或 issue。
+- 生产密码只通过 Wrangler secrets 设置；不要把明文密码写进仓库或部署文档。
 - 生产 D1 写入前先导出备份。
 - D1 迁移、存量导入和身份播种都使用明确的数据库名与账号。
 - 两位用户共享同一账本，但创建人归属必须保留。

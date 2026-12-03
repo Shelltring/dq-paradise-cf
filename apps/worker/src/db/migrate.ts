@@ -1,8 +1,9 @@
 import type { Database, SqlStatement } from '@tuanzi/shared';
 import initSql from '../../../../db/migrations/0001_init.sql?raw';
 import indexesSql from '../../../../db/migrations/0002_indexes.sql?raw';
+import authSql from '../../../../db/migrations/0003_auth.sql?raw';
 
-const migrations = [initSql, indexesSql];
+const migrations = [initSql, indexesSql, authSql];
 
 function splitStatements(sql: string): string[] {
   const statements: string[] = [];

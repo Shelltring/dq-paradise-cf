@@ -109,8 +109,15 @@ export class BillRepository {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
     const filter = this.buildFilter(ledgerId, query);
-    const totalRow = await this.database.get<{ count: number }>(
-      `SELECT COUNT(*) AS count FROM bills WHERE ${filter.where}`,
+    const totals = await this.database.get<{
+      total_count: number;
+      income_cents: number | null;
+      expense_cents: number | null;
+    }>(
+      `SELECT COUNT(*) AS total_count,
+              COALESCE(SUM(CASE WHEN kind = 'income' THEN amount_cents ELSE 0 END), 0) AS income_cents,
+              COALESCE(SUM(CASE WHEN kind = 'expense' THEN amount_cents ELSE 0 END), 0) AS expense_cents
+         FROM bills WHERE ${filter.where}`,
       filter.params,
     );
     const rows = await this.database.all<BillRow>(
@@ -119,9 +126,15 @@ export class BillRepository {
        LIMIT ? OFFSET ?`,
       [...filter.params, pageSize, (page - 1) * pageSize],
     );
+    const totalCount = Number(totals?.total_count ?? 0);
     return {
       items: rows.map(mapBill),
-      total: Number(totalRow?.count ?? 0),
+      total: totalCount,
+      summary: {
+        totalCount,
+        incomeCents: Number(totals?.income_cents ?? 0),
+        expenseCents: Number(totals?.expense_cents ?? 0),
+      },
       page,
       pageSize,
     };
@@ -191,6 +204,10 @@ export class BillRepository {
     if (query.month) {
       conditions.push('bills.occurred_on >= ?', 'bills.occurred_on <= ?');
       params.push(`${query.month}-01`, lastDayOfMonth(query.month));
+    }
+    if (query.startDate && query.endDate) {
+      conditions.push('bills.occurred_on >= ?', 'bills.occurred_on <= ?');
+      params.push(query.startDate, query.endDate);
     }
     if (query.kind) {
       conditions.push('bills.kind = ?');

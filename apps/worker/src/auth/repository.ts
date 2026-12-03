@@ -41,6 +41,17 @@ export function findLegacyMemberships(
   );
 }
 
+export function findUserMemberships(database: Database, userId: string): Promise<AuthMembershipRow[]> {
+  return database.all<AuthMembershipRow>(
+    `SELECT users.id AS user_id, ledger_members.ledger_id
+       FROM users
+       JOIN ledger_members ON ledger_members.user_id = users.id
+      WHERE users.id = ? AND users.disabled = 0
+      ORDER BY ledger_members.ledger_id`,
+    [userId],
+  );
+}
+
 export function findUserForAuth(database: Database, userId: string): Promise<AuthUserRow | null> {
   return database.get<AuthUserRow>(
     `SELECT id AS user_id, nickname, legacy_id

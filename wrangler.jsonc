@@ -3,6 +3,16 @@
   "name": "tuanzi-ledger",
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-11-26",
+  "vars": {
+    "ENVIRONMENT": "production",
+    "AUTH_MODE": "password"
+  },
+  "routes": [
+    {
+      "pattern": "ledger.zhile.store",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./apps/web/dist",
     "binding": "ASSETS",
@@ -13,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "tuanzi-ledger",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "32235f47-b238-4949-a219-d8709eb80141",
       "migrations_dir": "db/migrations"
     }
   ]

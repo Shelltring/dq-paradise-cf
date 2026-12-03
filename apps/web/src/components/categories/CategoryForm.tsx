@@ -3,17 +3,39 @@ import type { BillKind, Category, CategoryInput } from '@tuanzi/shared';
 import { CATEGORY_COLOR_KEYS, CATEGORY_ICON_KEYS } from '@tuanzi/shared';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import { SelectInput, TextInput } from '../ui/Field';
+import { TextInput } from '../ui/Field';
+import { CategoryIcon } from './CategoryIcon';
 
 const colorNames: Record<string, string> = {
   sage: '鼠尾草',
   teal: '青绿',
+  mint: '薄荷',
   blue: '雾蓝',
+  ocean: '海蓝',
+  violet: '紫罗兰',
   amber: '琥珀',
+  sand: '沙金',
   terracotta: '陶土',
   plum: '梅紫',
   rose: '玫瑰',
   slate: '石板',
+};
+
+const iconNames: Record<string, string> = {
+  utensils: '餐饮',
+  home: '居家',
+  transport: '交通',
+  shopping: '购物',
+  gift: '礼物',
+  salary: '工资',
+  coffee: '咖啡',
+  heart: '心形',
+  book: '阅读',
+  medical: '医疗',
+  phone: '通讯',
+  pet: '宠物',
+  travel: '旅行',
+  more: '更多',
 };
 
 export function CategoryForm({ open, kind, category, busy, error, onClose, onSave }: {
@@ -64,22 +86,49 @@ export function CategoryForm({ open, kind, category, busy, error, onClose, onSav
           autoFocus
           onChange={(event) => setName(event.target.value)}
         />
-        <SelectInput
-          label="颜色"
-          value={colorKey}
-          disabled={Boolean(category?.isSystem)}
-          onChange={(event) => setColorKey(event.target.value as CategoryInput['colorKey'])}
-        >
-          {CATEGORY_COLOR_KEYS.map((key) => <option key={key} value={key}>{colorNames[key]}</option>)}
-        </SelectInput>
-        <SelectInput
-          label="图标"
-          value={iconKey}
-          disabled={Boolean(category?.isSystem)}
-          onChange={(event) => setIconKey(event.target.value as CategoryInput['iconKey'])}
-        >
-          {CATEGORY_ICON_KEYS.map((key) => <option key={key} value={key}>{key}</option>)}
-        </SelectInput>
+
+        <fieldset className="option-picker" disabled={Boolean(category?.isSystem)}>
+          <legend>颜色</legend>
+          <div className="option-grid">
+            {CATEGORY_COLOR_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="color-option"
+                aria-label={`颜色：${colorNames[key] ?? key}`}
+                aria-pressed={colorKey === key}
+                onClick={() => setColorKey(key)}
+              >
+                <span
+                  className="color-option__swatch"
+                  style={{ background: `var(--color-${key})` }}
+                  aria-hidden="true"
+                />
+                <small>{colorNames[key] ?? key}</small>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="option-picker" disabled={Boolean(category?.isSystem)}>
+          <legend>图标</legend>
+          <div className="option-grid">
+            {CATEGORY_ICON_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="icon-option"
+                aria-label={`图标：${iconNames[key] ?? key}`}
+                aria-pressed={iconKey === key}
+                onClick={() => setIconKey(key)}
+              >
+                <CategoryIcon iconKey={key} colorKey={colorKey} />
+                <small>{iconNames[key] ?? key}</small>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <p className="field__hint">收支方向创建后不可修改。</p>
         {error ? <p className="form-error" role="alert">{error}</p> : null}
       </form>

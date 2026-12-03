@@ -43,6 +43,8 @@ function toCreateBillInput(data: ParsedBillInput): CreateBillInput {
 
 function toBillListQuery(data: {
   month?: string | undefined;
+  start_date?: string | undefined;
+  end_date?: string | undefined;
   kind?: BillListQuery['kind'];
   category_id?: string | undefined;
   creator_id?: string | undefined;
@@ -51,6 +53,8 @@ function toBillListQuery(data: {
 }): BillListQuery {
   const query: BillListQuery = {};
   if (data.month !== undefined) query.month = data.month;
+  if (data.start_date !== undefined) query.startDate = data.start_date;
+  if (data.end_date !== undefined) query.endDate = data.end_date;
   if (data.kind !== undefined) query.kind = data.kind;
   if (data.category_id !== undefined) query.categoryId = data.category_id;
   if (data.creator_id !== undefined) query.creatorId = data.creator_id;

@@ -123,6 +123,15 @@ class MySQLDumpMigrationTests(unittest.TestCase):
             sql_text = (output / "import.sql").read_text(encoding="utf-8")
             self.assertIn("2099127318923644929", sql_text)
             self.assertIn("王''s", sql_text)
+            self.assertIn("BEGIN TRANSACTION", sql_text)
+            base_text = (output / "base.sql").read_text(encoding="utf-8")
+            batch_text = (output / "batches" / "bills-0001.sql").read_text(encoding="utf-8")
+            self.assertNotIn("BEGIN TRANSACTION", base_text)
+            self.assertNotIn("COMMIT", base_text)
+            self.assertNotIn("PRAGMA", base_text)
+            self.assertNotIn("BEGIN TRANSACTION", batch_text)
+            self.assertNotIn("COMMIT", batch_text)
+            self.assertNotIn("PRAGMA", batch_text)
 
     def test_sqlite_apply_rejects_existing_manual_bills(self):
         with tempfile.TemporaryDirectory() as directory:

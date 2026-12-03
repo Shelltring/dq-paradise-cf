@@ -1,13 +1,16 @@
-import type { BillListQuery, Category, UserSummary } from '@tuanzi/shared';
+import type { BillListQuery, Category } from '@tuanzi/shared';
 
-export function BillFilters({ query, categories, creators, onChange }: {
+export function BillFilters({ query, categories, onChange }: {
   query: BillListQuery;
   categories: Category[];
-  creators: UserSummary[];
   onChange: (query: BillListQuery) => void;
 }) {
-  const update = (field: 'month' | 'kind' | 'categoryId' | 'creatorId', value: string | undefined) => {
+  const update = (
+    field: 'startDate' | 'endDate' | 'kind' | 'categoryId',
+    value: string | undefined,
+  ) => {
     const next: BillListQuery = { ...query, page: 1 };
+    if ('month' in next) delete next.month;
     if (value) Object.assign(next, { [field]: value });
     else delete next[field];
     onChange(next);
@@ -15,15 +18,29 @@ export function BillFilters({ query, categories, creators, onChange }: {
   return (
     <section className="bill-filters" aria-label="账单筛选">
       <label>
-        <span>月份</span>
-        <input type="month" value={query.month ?? ''} onChange={(event) => update('month', event.target.value || undefined)} />
+        <span>开始日期</span>
+        <input
+          type="date"
+          value={query.startDate ?? ''}
+          max={query.endDate}
+          onChange={(event) => update('startDate', event.target.value || undefined)}
+        />
+      </label>
+      <label>
+        <span>结束日期</span>
+        <input
+          type="date"
+          value={query.endDate ?? ''}
+          min={query.startDate}
+          onChange={(event) => update('endDate', event.target.value || undefined)}
+        />
       </label>
       <label>
         <span>方向</span>
-        <select value={query.kind ?? ''} onChange={(event) => update('kind', event.target.value || undefined)}>
-          <option value="">全部</option>
+        <select value={query.kind ?? 'expense'} onChange={(event) => update('kind', event.target.value || undefined)}>
           <option value="expense">支出</option>
           <option value="income">收入</option>
+          <option value="">全部</option>
         </select>
       </label>
       <label>
@@ -31,13 +48,6 @@ export function BillFilters({ query, categories, creators, onChange }: {
         <select value={query.categoryId ?? ''} onChange={(event) => update('categoryId', event.target.value || undefined)}>
           <option value="">全部类型</option>
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>记账人</span>
-        <select value={query.creatorId ?? ''} onChange={(event) => update('creatorId', event.target.value || undefined)}>
-          <option value="">两个人</option>
-          {creators.map((creator) => <option key={creator.id} value={creator.id}>{creator.nickname}</option>)}
         </select>
       </label>
     </section>

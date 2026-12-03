@@ -8,6 +8,7 @@ import { BillService } from '../services/bills';
 import { CategoryService } from '../services/categories';
 import { DashboardService } from '../services/dashboard';
 import { StatsService } from '../services/stats';
+import type { PasswordAuthService } from '../services/password-auth';
 import { createAuthRoutes } from '../routes/auth';
 import { createBackupRoutes } from '../routes/backup';
 import { createBillRoutes } from '../routes/bills';
@@ -24,6 +25,7 @@ interface AppDependencies {
   database: Database;
   auth: AuthProvider;
   env: WorkerEnv;
+  passwordAuth?: PasswordAuthService;
 }
 
 const methodGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
@@ -62,13 +64,21 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use('/api/*', methodGuard, jsonBodyMiddleware);
 
   app.use('/api/*', async (c, next) => {
+    if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/logout') {
+      await next();
+      return;
+    }
     const principal = await deps.auth.authenticate(c);
     c.set('principal', principal);
     await next();
   });
 
   const authService = new AuthService(deps.database);
-  app.route('/', createAuthRoutes({ auth: deps.auth, service: authService }));
+  app.route('/', createAuthRoutes({
+    auth: deps.auth,
+    service: authService,
+    ...(deps.passwordAuth ? { passwordAuth: deps.passwordAuth } : {}),
+  }));
   app.route('/', createBackupRoutes(new BackupService(deps.database)));
   app.route('/', createBillRoutes(new BillService(deps.database)));
   app.route('/', createCategoryRoutes(new CategoryService(deps.database)));

@@ -1,16 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="onigiri-title">
   <title id="onigiri-title">团子记账饭团图标</title>
-  <rect width="512" height="512" rx="112" fill="#D5E6DC"/>
+  <defs>
+    <linearGradient id="onigiri-bg" x1="82" y1="54" x2="432" y2="478" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0F9F2"/>
+      <stop offset="1" stop-color="#C8E2D3"/>
+    </linearGradient>
+    <linearGradient id="onigiri-rice" x1="256" y1="78" x2="256" y2="384" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1F7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="152" fill="url(#onigiri-bg)"/>
   <g id="onigiri-foreground">
-    <ellipse cx="256" cy="396" rx="126" ry="22" fill="#234D41" opacity="0.12"/>
-    <path d="M256 84c-30 0-56 18-76 48L98 282c-18 28-7 62 20 75 23 11 50 3 70-18l34-36c17 18 39 27 63 27s46-9 63-27l34 36c20 21 47 29 70 18 27-13 38-47 20-75L332 132c-20-30-46-48-76-48Z" fill="#FBFEFC"/>
-    <path d="M256 84c-30 0-56 18-76 48L98 282c-18 28-7 62 20 75 23 11 50 3 70-18l18-19c-8-67-11-135-9-204 8-15 26-32 59-32Z" fill="#F2F7F4" opacity="0.72"/>
-    <rect x="205" y="270" width="102" height="100" rx="26" fill="#234D41"/>
-    <path d="M222 286h68" stroke="#3F6A58" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
-    <ellipse cx="217" cy="220" rx="15" ry="9" fill="#E8A286" opacity="0.75"/>
-    <ellipse cx="295" cy="220" rx="15" ry="9" fill="#E8A286" opacity="0.75"/>
-    <path d="M231 202c5-7 11-7 16 0M265 202c5-7 11-7 16 0" fill="none" stroke="#234D41" stroke-width="9" stroke-linecap="round"/>
-    <path d="M242 231c8 11 20 11 28 0" fill="none" stroke="#234D41" stroke-width="8" stroke-linecap="round"/>
-    <path d="m160 166 12-8m168 8-12-8" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+    <ellipse cx="256" cy="408" rx="136" ry="25" fill="#234D41" opacity="0.12"/>
+    <path d="M256 84c-42 0-71 25-94 64L91 274c-22 43-2 84 38 96 31 9 61-2 82-24 20-20 30-28 45-28s25 8 45 28c21 22 51 33 82 24 40-12 60-53 38-96L350 148c-23-39-52-64-94-64Z" fill="url(#onigiri-rice)"/>
+    <path d="M256 84c-42 0-71 25-94 64L94 261c22-4 42-19 56-43l39-65c18-29 40-46 67-46V84Z" fill="#FFFFFF" opacity="0.72"/>
+    <rect x="213" y="276" width="86" height="92" rx="30" fill="#234D41"/>
+    <path d="M230 292h52" stroke="#4E7866" stroke-width="7" stroke-linecap="round" opacity="0.72"/>
+    <ellipse cx="207" cy="252" rx="16" ry="9" fill="#EFA58B" opacity="0.7"/>
+    <ellipse cx="305" cy="252" rx="16" ry="9" fill="#EFA58B" opacity="0.7"/>
+    <ellipse cx="228" cy="225" rx="8.5" ry="9" fill="#234D41"/>
+    <ellipse cx="284" cy="225" rx="8.5" ry="9" fill="#234D41"/>
+    <path d="M242 247c8 12 20 12 28 0" fill="none" stroke="#234D41" stroke-width="8" stroke-linecap="round"/>
+    <path d="m154 163 4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9Z" fill="#FFFFFF" opacity="0.95"/>
+    <path d="m359 181 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#FFFFFF" opacity="0.8"/>
+    <path d="M175 196c9-11 18-15 28-17M337 196c-9-11-18-15-28-17" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
   </g>
 </svg>

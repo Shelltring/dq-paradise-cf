@@ -3,11 +3,10 @@ import type { BillKind } from '@tuanzi/shared';
 import { todayInShanghai } from '@tuanzi/shared';
 import { CategoryDonut } from '../components/stats/CategoryDonut';
 import { MonthCompare } from '../components/stats/MonthCompare';
-import { PeriodCompare } from '../components/stats/PeriodCompare';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { formatMoney } from '../features/bills/format';
-import { useCategoryStats, useMonthCompare, usePeriodCompare, useStatsTrend } from '../features/stats/hooks';
+import { useCategoryStats, useMonthCompare, useStatsTrend } from '../features/stats/hooks';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
@@ -23,6 +22,17 @@ function monthEnd(month: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function trendLabel(date: string, granularity: 'day' | 'month' | 'year', currentYear: string): string {
+  const [year = '', month = '', day = ''] = date.split('-');
+  if (granularity === 'year') return year;
+  if (granularity === 'month') {
+    return year === currentYear ? `${Number(month)}月` : `${year}年${Number(month)}月`;
+  }
+  return year === currentYear
+    ? `${Number(month)}/${Number(day)}`
+    : `${year}/${Number(month)}/${Number(day)}`;
+}
+
 export default function StatsPage() {
   const { user, loading } = useAuth();
   const currentMonth = todayInShanghai().slice(0, 7);
@@ -30,7 +40,8 @@ export default function StatsPage() {
   const [monthA, setMonthA] = useState(currentMonth);
   const [monthB, setMonthB] = useState(shiftMonth(currentMonth, -1));
   const [granularity, setGranularity] = useState<'day' | 'month' | 'year'>('month');
-  const [period, setPeriod] = useState<'month' | 'year'>('month');
+  const [hoveredTrend, setHoveredTrend] = useState<string | null>(null);
+  const [pinnedTrend, setPinnedTrend] = useState<string | null>(null);
   const userId = user?.id ?? '';
   const year = currentMonth.slice(0, 4);
   const trendRange = granularity === 'day'
@@ -45,12 +56,14 @@ export default function StatsPage() {
     kind,
   });
   const compare = useMonthCompare(userId, { monthA, monthB, kind });
-  const periodCompare = usePeriodCompare(userId, period);
 
   if (loading) return <Skeleton lines={6} />;
   if (!user) return <ErrorState message="登录状态不可用，请刷新页面或重新登录。" />;
 
   const max = Math.max(1, ...(trend.data ?? []).flatMap((point) => [point.incomeCents, point.expenseCents]));
+  const activeTrendPoint = (trend.data ?? []).find(
+    (point) => point.date === hoveredTrend || point.date === pinnedTrend,
+  ) ?? null;
 
   return (
     <div className="page-stack">
@@ -79,18 +92,37 @@ export default function StatsPage() {
             ))}
           </div>
         </div>
+        <p className="stats-trend__readout" role="status" aria-live="polite">
+          {activeTrendPoint
+            ? `${activeTrendPoint.date} · 支出 ${formatMoney(activeTrendPoint.expenseCents)} · 收入 ${formatMoney(activeTrendPoint.incomeCents)}`
+            : '点击或悬停柱状图查看具体金额'}
+        </p>
         {trend.isLoading ? <Skeleton lines={3} /> : (
-          <div className="stats-trend" role="img" aria-label="收支趋势图">
-            {(trend.data ?? []).map((point) => (
-              <div className="stats-trend__point" key={point.date}>
-                <span className="stats-trend__bars">
-                  <i style={{ height: `${Math.max(2, point.expenseCents / max * 100)}%` }} className="trend-bar--expense" />
-                  <i style={{ height: `${Math.max(2, point.incomeCents / max * 100)}%` }} className="trend-bar--income" />
-                </span>
-                <small>{point.date}</small>
-                <span className="stats-trend__value">{formatMoney(point.expenseCents)} / {formatMoney(point.incomeCents)}</span>
-              </div>
-            ))}
+          <div className="stats-trend" role="group" aria-label="收支趋势图">
+            {(trend.data ?? []).map((point) => {
+              const active = hoveredTrend === point.date || pinnedTrend === point.date;
+              const amounts = `支出 ${formatMoney(point.expenseCents)}，收入 ${formatMoney(point.incomeCents)}`;
+              return (
+                <button
+                  type="button"
+                  className={`stats-trend__point${active ? ' is-active' : ''}`}
+                  key={point.date}
+                  aria-label={`${point.date} ${amounts}`}
+                  aria-pressed={pinnedTrend === point.date}
+                  onMouseEnter={() => setHoveredTrend(point.date)}
+                  onMouseLeave={() => setHoveredTrend(null)}
+                  onFocus={() => setHoveredTrend(point.date)}
+                  onBlur={() => setHoveredTrend(null)}
+                  onClick={() => setPinnedTrend((current) => current === point.date ? null : point.date)}
+                >
+                  <span className="stats-trend__bars">
+                    <i style={{ height: `${Math.max(2, point.expenseCents / max * 100)}%` }} className="trend-bar--expense" />
+                    <i style={{ height: `${Math.max(2, point.incomeCents / max * 100)}%` }} className="trend-bar--income" />
+                  </span>
+                  <small>{trendLabel(point.date, granularity, year)}</small>
+                </button>
+              );
+            })}
           </div>
         )}
       </section>
@@ -119,9 +151,6 @@ export default function StatsPage() {
         ) : compare.isLoading || !compare.data ? <Skeleton lines={4} /> : <MonthCompare data={compare.data} />}
       </section>
 
-      {periodCompare.isLoading || !periodCompare.data ? <Skeleton lines={3} /> : (
-        <PeriodCompare data={periodCompare.data} granularity={period} onChange={setPeriod} />
-      )}
     </div>
   );
 }

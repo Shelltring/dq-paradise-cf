@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useSearchParams } from 'react-router-dom';
-import type { Bill, BillListQuery, CreateBillInput, UserSummary } from '@tuanzi/shared';
+import type { Bill, BillListQuery, CreateBillInput } from '@tuanzi/shared';
 import { todayInShanghai } from '@tuanzi/shared';
 import { BillDetail } from '../components/bills/BillDetail';
 import { BillFilters } from '../components/bills/BillFilters';
@@ -14,6 +14,7 @@ import { Toast } from '../components/ui/Toast';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useActiveCategories, useBillMutations, useBills } from '../features/bills/hooks';
+import { formatMoney, lastDaysRange } from '../features/bills/format';
 
 function errorText(error: unknown): string | null {
   if (!error) return null;
@@ -23,11 +24,12 @@ function errorText(error: unknown): string | null {
 export default function BillsPage() {
   const { user, loading } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState<BillListQuery>({
-    month: todayInShanghai().slice(0, 7),
+  const [query, setQuery] = useState<BillListQuery>(() => ({
+    ...lastDaysRange(30, todayInShanghai()),
+    kind: 'expense',
     page: 1,
     pageSize: 20,
-  });
+  }));
   const [formOpen, setFormOpen] = useState(searchParams.get('new') === '1');
   const [editing, setEditing] = useState<Bill | null>(null);
   const [selected, setSelected] = useState<Bill | null>(null);
@@ -64,12 +66,6 @@ export default function BillsPage() {
       setFormOpen(true);
     }
   }, [searchParams]);
-
-  const creators = useMemo(() => {
-    const map = new Map<string, UserSummary>();
-    for (const bill of bills.data?.items ?? []) map.set(bill.creator.id, bill.creator);
-    return [...map.values()];
-  }, [bills.data]);
 
   const closeForm = () => {
     setFormOpen(false);
@@ -125,7 +121,18 @@ export default function BillsPage() {
           <Button type="button" onClick={openCreate}>记一笔</Button>
         </div>
       </header>
-      <BillFilters query={query} categories={categoryList} creators={creators} onChange={setQuery} />
+      <BillFilters query={query} categories={categoryList} onChange={setQuery} />
+      {bills.data?.summary ? (
+        <section className="bill-summary" aria-label="当前筛选统计">
+          <span>共 <strong>{bills.data.summary.totalCount}</strong> 笔</span>
+          {query.kind !== 'income' ? (
+            <span>支出 <strong>{formatMoney(bills.data.summary.expenseCents)}</strong></span>
+          ) : null}
+          {query.kind !== 'expense' ? (
+            <span>收入 <strong>{formatMoney(bills.data.summary.incomeCents)}</strong></span>
+          ) : null}
+        </section>
+      ) : null}
       {bills.isLoading ? <Skeleton lines={5} /> : null}
       {!bills.isLoading && !bills.data?.items.length ? (
         <EmptyState

@@ -73,6 +73,8 @@ export interface UpdateBillInput extends CreateBillInput {
 
 export interface BillListQuery {
   month?: string;
+  startDate?: IsoDate;
+  endDate?: IsoDate;
   kind?: BillKind;
   categoryId?: string;
   creatorId?: string;
@@ -80,9 +82,16 @@ export interface BillListQuery {
   pageSize?: number;
 }
 
+export interface BillListSummary {
+  totalCount: number;
+  incomeCents: number;
+  expenseCents: number;
+}
+
 export interface BillListResult {
   items: Bill[];
   total: number;
+  summary: BillListSummary;
   page: number;
   pageSize: number;
 }
@@ -96,6 +105,11 @@ export interface Principal {
 export interface AuthMe {
   user: UserSummary;
   ledgerIds: string[];
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
 }
 
 export interface LogoutResult {

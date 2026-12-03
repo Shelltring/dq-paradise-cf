@@ -38,6 +38,8 @@ function normalizeQuery(query: BillListQuery): BillListQuery {
 
   const normalized: BillListQuery = {};
   if (result.data.month !== undefined) normalized.month = result.data.month;
+  if (result.data.startDate !== undefined) normalized.startDate = result.data.startDate;
+  if (result.data.endDate !== undefined) normalized.endDate = result.data.endDate;
   if (result.data.kind !== undefined) normalized.kind = result.data.kind;
   if (result.data.categoryId !== undefined) normalized.categoryId = result.data.categoryId;
   if (result.data.creatorId !== undefined) normalized.creatorId = result.data.creatorId;

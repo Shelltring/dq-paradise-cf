@@ -54,12 +54,12 @@ npm run db:seed:local
 
 第一条命令创建 schema、固定共享账本和系统「其他」类型；第二条写入两位开发用户：
 
-| 用户 | legacy ID | Access 身份 |
+| 用户 | legacy ID | 测试邮箱身份 |
 | --- | --- | --- |
 | 测试用户 A | `10001` | `one@example.test` |
 | 测试用户 B | `10002` | `two@example.test` |
 
-本地开发默认使用用户 A。需要切换用户时，修改 `.dev.vars`：
+本地开发通过开发认证直接使用用户 A，不需要密码。生产环境使用应用内邮箱+密码登录。需要切换本地用户时，修改 `.dev.vars`：
 
 ```text
 DEV_USER_LEGACY_ID=10002

@@ -8,6 +8,7 @@ interface AuthValue {
   user: UserSummary | null;
   ledgerIds: string[];
   loading: boolean;
+  login: (email: string, password: string) => Promise<AuthMe>;
   logout: () => Promise<void>;
 }
 
@@ -44,6 +45,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [clearSession]);
 
+  const login = useCallback(async (email: string, password: string) => {
+    const me = await apiClient.post<AuthMe>('/api/auth/login', { email, password });
+    setData(me);
+    setCacheScope(me.user.id, me);
+    return me;
+  }, []);
+
   const logout = useCallback(async () => {
     let logoutUrl = '/';
     try {
@@ -61,8 +69,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: data?.user ?? null,
     ledgerIds: data?.ledgerIds ?? [],
     loading,
+    login,
     logout,
-  }), [data, loading, logout]);
+  }), [data, loading, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

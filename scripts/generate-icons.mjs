@@ -8,7 +8,8 @@ const iconDirectory = resolve(root, 'apps/web/public/icons');
 const svgPath = resolve(iconDirectory, 'onigiri.svg');
 const svg = await readFile(svgPath, 'utf8');
 const maskableSvg = svg
-  .replace('<rect width="512" height="512" rx="112"', '<rect width="512" height="512"')
+  .replace(/<rect width="512" height="512" rx="\d+"/, '<rect width="512" height="512"')
+  .replace('fill="url(#onigiri-bg)"', 'fill="#D7EBDD"')
   .replace(
     '<g id="onigiri-foreground">',
     '<g id="onigiri-foreground" transform="translate(256 256) scale(0.6) translate(-256 -256)">',

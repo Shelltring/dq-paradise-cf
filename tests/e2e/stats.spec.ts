@@ -40,8 +40,17 @@ test('compares arbitrary months, highlights the larger side and rejects the same
   }
 
   await page.goto('/stats');
+  const trend = page.getByRole('group', { name: '收支趋势图' });
+  await expect(trend).toBeVisible();
+  await expect(page.locator('.stats-trend__readout')).toContainText('点击或悬停');
+  await expect(trend.locator('.stats-trend__point small').first()).toHaveText(/^\d{1,2}月$/);
+  await trend.locator('.stats-trend__point').first().hover();
+  await expect(page.locator('.stats-trend__readout')).toContainText('支出');
   const row = page.locator(`[data-category-name="${category}"]`);
   await expect(row).toBeVisible();
+  expect(await page.locator('.category-compare').evaluate(
+    (element) => element.scrollWidth <= element.clientWidth,
+  )).toBe(true);
   await expect(row.locator('[data-side="a"]')).toContainText('¥10.00');
   await expect(row.locator('[data-side="a"]')).toHaveAttribute('data-highlighted', 'false');
   await expect(row.locator('[data-side="b"]')).toContainText('¥20.00');

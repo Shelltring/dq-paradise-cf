@@ -11,6 +11,8 @@ import { apiClient } from '../../lib/api';
 export function fetchBills(query: BillListQuery): Promise<BillListResult> {
   return apiClient.get<BillListResult>('/api/bills', {
     month: query.month,
+    start_date: query.startDate,
+    end_date: query.endDate,
     kind: query.kind,
     category_id: query.categoryId,
     creator_id: query.creatorId,
