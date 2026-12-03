@@ -1,9 +1,13 @@
 import type {
   BillKind,
+  CategoryBillDetail,
+  CategoryBillsQuery,
   CategoryStat,
   CompareValue,
   Database,
   DateRange,
+  ManualCompare,
+  ManualCompareQuery,
   MonthCompare,
   MonthCompareQuery,
   PeriodCompare,
@@ -44,6 +48,11 @@ function monthRange(month: string): DateRange {
   const monthNumber = Number(month.slice(5, 7));
   const end = `${month}-${String(daysInMonth(year, monthNumber)).padStart(2, '0')}`;
   return { start: `${month}-01`, end };
+}
+
+function yearRange(year: string): DateRange {
+  if (!/^\d{4}$/.test(year)) throw new HttpError('VALIDATION_ERROR', '年份格式不合法');
+  return { start: `${year}-01-01`, end: `${year}-12-31` };
 }
 
 function requireDateRange(startDate: string, endDate: string): DateRange {
@@ -223,22 +232,20 @@ export class StatsService {
     }));
   }
 
-  async compare(principal: Principal, query: MonthCompareQuery): Promise<MonthCompare> {
-    requireKind(query.kind);
-    if (query.monthA === query.monthB) throw new HttpError('VALIDATION_ERROR', '不能比较相同月份');
-    const ranges = { a: monthRange(query.monthA), b: monthRange(query.monthB) };
+  private async compareRanges(
+    principal: Principal,
+    kind: BillKind,
+    ranges: { a: DateRange; b: DateRange },
+  ): Promise<Pick<ManualCompare, 'totals' | 'categories'>> {
     const ledgerId = ledgerIdFor(principal);
     const [totalsA, totalsB, categoryRows] = await Promise.all([
       this.repository.totalsForRange(ledgerId, ranges.a),
       this.repository.totalsForRange(ledgerId, ranges.b),
-      this.repository.compareCategories(ledgerId, query.kind, ranges),
+      this.repository.compareCategories(ledgerId, kind, ranges),
     ]);
     const a = readTotals(totalsA);
     const b = readTotals(totalsB);
     return {
-      monthA: query.monthA,
-      monthB: query.monthB,
-      kind: query.kind,
       totals: {
         income: compareValue(a.income, b.income),
         expense: compareValue(a.expense, b.expense),
@@ -248,6 +255,50 @@ export class StatsService {
         category: row.category,
         value: compareValue(row.aCents, row.bCents),
       })),
+    };
+  }
+
+  async categoryBills(principal: Principal, query: CategoryBillsQuery): Promise<CategoryBillDetail[]> {
+    requireKind(query.kind);
+    const range = requireDateRange(query.startDate, query.endDate);
+    const rows = await this.repository.categoryBills(
+      ledgerIdFor(principal),
+      range,
+      query.kind,
+      query.categoryId,
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      occurredOn: row.occurred_on,
+      amountCents: Number(row.amount_cents),
+      note: row.note,
+    }));
+  }
+
+  async compare(principal: Principal, query: MonthCompareQuery): Promise<MonthCompare> {
+    requireKind(query.kind);
+    if (query.monthA === query.monthB) throw new HttpError('VALIDATION_ERROR', '不能比较相同月份');
+    const compared = await this.compareRanges(principal, query.kind, {
+      a: monthRange(query.monthA),
+      b: monthRange(query.monthB),
+    });
+    return { monthA: query.monthA, monthB: query.monthB, kind: query.kind, ...compared };
+  }
+
+  async comparePeriods(principal: Principal, query: ManualCompareQuery): Promise<ManualCompare> {
+    requireKind(query.kind);
+    if (query.periodA === query.periodB) throw new HttpError('VALIDATION_ERROR', '不能比较相同期间');
+    const toRange = query.granularity === 'month' ? monthRange : yearRange;
+    const compared = await this.compareRanges(principal, query.kind, {
+      a: toRange(query.periodA),
+      b: toRange(query.periodB),
+    });
+    return {
+      granularity: query.granularity,
+      periodA: query.periodA,
+      periodB: query.periodB,
+      kind: query.kind,
+      ...compared,
     };
   }
 

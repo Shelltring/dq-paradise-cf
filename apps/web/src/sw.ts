@@ -47,9 +47,25 @@ async function networkFirst(request: Request): Promise<Response> {
   }
 }
 
+interface ExtendableEventLike {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 const worker = self as unknown as {
   addEventListener(type: 'fetch', listener: (event: FetchEvent) => void): void;
+  addEventListener(type: 'install', listener: (event: ExtendableEventLike) => void): void;
+  addEventListener(type: 'activate', listener: (event: ExtendableEventLike) => void): void;
+  skipWaiting(): Promise<void>;
+  clients: { claim(): Promise<void> };
 };
+
+worker.addEventListener('install', (event) => {
+  event.waitUntil(worker.skipWaiting());
+});
+
+worker.addEventListener('activate', (event) => {
+  event.waitUntil(worker.clients.claim());
+});
 
 worker.addEventListener('fetch', (event) => {
   const request = event.request;

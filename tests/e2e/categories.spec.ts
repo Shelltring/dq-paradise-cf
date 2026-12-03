@@ -7,10 +7,16 @@ test('creates a category, rejects duplicates and disables it', async ({ page }) 
   await page.getByRole('button', { name: '新增类型' }).first().click();
   const dialog = page.getByRole('dialog', { name: '新增类型' });
   await dialog.getByLabel('类型名称').fill('宠物');
-  await dialog.getByRole('button', { name: '颜色：薄荷' }).click();
-  await expect(dialog.getByRole('button', { name: '颜色：薄荷' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: /^颜色：/ })).toHaveCount(18);
+  await dialog.getByRole('button', { name: '颜色：暖黄' }).click();
+  await expect(dialog.getByRole('button', { name: '颜色：暖黄' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: /^图标：/ })).toHaveCount(18);
+  await dialog.getByRole('button', { name: '图标：运动' }).click();
+  await expect(dialog.getByRole('button', { name: '图标：运动' })).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: '图标：宠物' }).click();
   await expect(dialog.getByRole('button', { name: '图标：宠物' })).toHaveAttribute('aria-pressed', 'true');
+  const saveBox = await dialog.getByRole('button', { name: '保存类型' }).boundingBox();
+  expect((saveBox?.y ?? 0) + (saveBox?.height ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
   await dialog.getByRole('button', { name: '保存类型' }).click();
   await expect(page.getByRole('status')).toContainText('类型已创建');
   await expect(page.getByRole('article', { name: '宠物' })).toBeVisible();

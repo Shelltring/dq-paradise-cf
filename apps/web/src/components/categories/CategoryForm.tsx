@@ -8,7 +8,7 @@ import { CategoryIcon } from './CategoryIcon';
 
 const colorNames: Record<string, string> = {
   sage: '鼠尾草',
-  teal: '青绿',
+  teal: '嫩绿',
   mint: '薄荷',
   blue: '雾蓝',
   ocean: '海蓝',
@@ -19,6 +19,12 @@ const colorNames: Record<string, string> = {
   plum: '梅紫',
   rose: '玫瑰',
   slate: '石板',
+  yellow: '暖黄',
+  orange: '橘橙',
+  red: '大红',
+  lime: '青柠',
+  cyan: '湖青',
+  cocoa: '可可',
 };
 
 const iconNames: Record<string, string> = {
@@ -35,6 +41,10 @@ const iconNames: Record<string, string> = {
   phone: '通讯',
   pet: '宠物',
   travel: '旅行',
+  sport: '运动',
+  cosmetics: '美妆',
+  clothes: '服饰',
+  vip: 'VIP',
   more: '更多',
 };
 

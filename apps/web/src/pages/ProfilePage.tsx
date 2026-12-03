@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { BackupPayload, ThemePreference } from '@tuanzi/shared';
+import { WarmQuote } from '../components/profile/WarmQuote';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Toast } from '../components/ui/Toast';
@@ -60,6 +61,8 @@ export default function ProfilePage() {
           <small>最近快照：{online ? '在线实时数据' : (getLastSnapshotAt() ?? '设备缓存快照')}</small>
         </div>
       </section>
+
+      <WarmQuote />
 
       <section className="stats-section">
         <div className="section-heading">

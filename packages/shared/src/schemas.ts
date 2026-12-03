@@ -14,6 +14,12 @@ export const CATEGORY_COLOR_KEYS = [
   'plum',
   'rose',
   'slate',
+  'yellow',
+  'orange',
+  'red',
+  'lime',
+  'cyan',
+  'cocoa',
 ] as const;
 
 export const CATEGORY_ICON_KEYS = [
@@ -30,6 +36,10 @@ export const CATEGORY_ICON_KEYS = [
   'phone',
   'pet',
   'travel',
+  'sport',
+  'cosmetics',
+  'clothes',
+  'vip',
   'more',
 ] as const;
 
@@ -164,10 +174,29 @@ export const categoryStatsHttpQuerySchema = z.object({
   kind: billKindSchema,
 });
 
+export const categoryBillsHttpQuerySchema = z.object({
+  start_date: isoDateSchema,
+  end_date: isoDateSchema,
+  kind: billKindSchema,
+  category_id: z.string().uuid(),
+});
+
 export const monthCompareHttpQuerySchema = z.object({
   month_a: monthSchema,
   month_b: monthSchema,
   kind: billKindSchema,
+});
+
+export const manualCompareHttpQuerySchema = z.object({
+  granularity: z.enum(['month', 'year']),
+  period_a: z.string(),
+  period_b: z.string(),
+  kind: billKindSchema,
+}).superRefine((value, context) => {
+  const pattern = value.granularity === 'month' ? /^\d{4}-(0[1-9]|1[0-2])$/ : /^\d{4}$/;
+  if (!pattern.test(value.period_a) || !pattern.test(value.period_b)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: '对比期间格式不合法' });
+  }
 });
 
 export const periodCompareHttpQuerySchema = z.object({

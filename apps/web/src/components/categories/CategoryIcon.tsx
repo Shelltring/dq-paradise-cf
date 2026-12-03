@@ -56,6 +56,25 @@ const icons: Record<string, ReactNode> = {
     </>
   ),
   travel: <path d="m2 12 19-8-5 17-4-7-7-2 3-2 5 4 3-7" />,
+  sport: (
+    <>
+      <circle cx="15" cy="4.5" r="2" />
+      <path d="m13.5 8.5-3 4 3 2 1 6M12 12l-4 2M14 14l4 2M9.5 21l2-3" />
+    </>
+  ),
+  cosmetics: (
+    <>
+      <rect x="7" y="10" width="7" height="11" rx="2" />
+      <path d="M8.5 10V6.5L11 3l2.5 3.5V10M10 10V6.5h2.5" />
+    </>
+  ),
+  clothes: <path d="m8 4-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-4 2-6 0Z" />,
+  vip: (
+    <>
+      <path d="m3 8 5 4 4-7 4 7 5-4-2 11H5L3 8Z" />
+      <path d="M7 20h10" />
+    </>
+  ),
   more: (
     <>
       <circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none" />

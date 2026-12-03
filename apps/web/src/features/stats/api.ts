@@ -1,8 +1,8 @@
 import type {
   BillKind,
+  CategoryBillDetail,
   CategoryStat,
-  MonthCompare,
-  PeriodCompare,
+  ManualCompare,
   TrendPoint,
 } from '@tuanzi/shared';
 import { apiClient } from '../../lib/api';
@@ -33,18 +33,30 @@ export function fetchCategoryStats(query: {
   });
 }
 
-export function fetchMonthCompare(query: {
-  monthA: string;
-  monthB: string;
+export function fetchCategoryBills(query: {
+  startDate: string;
+  endDate: string;
   kind: BillKind;
-}): Promise<MonthCompare> {
-  return apiClient.get<MonthCompare>('/api/stats/compare', {
-    month_a: query.monthA,
-    month_b: query.monthB,
+  categoryId: string;
+}): Promise<CategoryBillDetail[]> {
+  return apiClient.get<CategoryBillDetail[]>('/api/stats/category-bills', {
+    start_date: query.startDate,
+    end_date: query.endDate,
     kind: query.kind,
+    category_id: query.categoryId,
   });
 }
 
-export function fetchPeriodCompare(granularity: 'month' | 'year'): Promise<PeriodCompare> {
-  return apiClient.get<PeriodCompare>('/api/stats/period-compare', { granularity });
+export function fetchManualCompare(query: {
+  granularity: 'month' | 'year';
+  periodA: string;
+  periodB: string;
+  kind: BillKind;
+}): Promise<ManualCompare> {
+  return apiClient.get<ManualCompare>('/api/stats/compare-periods', {
+    granularity: query.granularity,
+    period_a: query.periodA,
+    period_b: query.periodB,
+    kind: query.kind,
+  });
 }

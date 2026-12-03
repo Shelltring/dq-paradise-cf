@@ -14,7 +14,7 @@
   --color-warning: #855700;
 
   --color-sage: #5f806b;
-  --color-teal: #2d7765;
+  --color-teal: #6e9f52;
   --color-mint: #2f7d68;
   --color-blue: #456f91;
   --color-ocean: #2f6f8f;
@@ -25,6 +25,12 @@
   --color-plum: #79566f;
   --color-rose: #a45568;
   --color-slate: #596b73;
+  --color-yellow: #ffb900;
+  --color-orange: #bd5715;
+  --color-red: #b32f2f;
+  --color-lime: #54752b;
+  --color-cyan: #1d6f78;
+  --color-cocoa: #7a5230;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -60,7 +66,7 @@
   --color-warning: #f0c674;
 
   --color-sage: #9ac9b1;
-  --color-teal: #8be0c4;
+  --color-teal: #b6e98a;
   --color-mint: #9be7c4;
   --color-blue: #9cc8ec;
   --color-ocean: #8bd2f0;
@@ -71,6 +77,12 @@
   --color-plum: #d0b1cd;
   --color-rose: #efa9b9;
   --color-slate: #b0bac6;
+  --color-yellow: #ffc83d;
+  --color-orange: #ffad73;
+  --color-red: #ff8f8f;
+  --color-lime: #c3e88d;
+  --color-cyan: #7bdfe8;
+  --color-cocoa: #d9ac82;
   --shadow-card: 0 0 0 1px rgb(255 255 255 / 2%), 0 12px 32px rgb(0 0 0 / 32%);
   --shadow-float: 0 0 0 1px rgb(255 255 255 / 7%), 0 24px 80px rgb(0 0 0 / 55%), 0 0 32px rgb(139 224 196 / 8%);
   --glow-primary: 0 0 0 1px rgb(139 224 196 / 24%), 0 0 28px rgb(139 224 196 / 12%);

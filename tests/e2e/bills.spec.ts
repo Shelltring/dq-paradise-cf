@@ -15,13 +15,28 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('记下了');
   await expect(page.getByRole('button', { name: new RegExp(note) })).toBeVisible();
   const filters = page.getByRole('region', { name: '账单筛选' });
-  await expect(filters.getByLabel('方向')).toHaveValue('expense');
+  await expect(filters.getByLabel('方向')).toHaveCount(0);
+  await expect(filters.getByRole('button', { name: '最近一月' })).toHaveAttribute('aria-pressed', 'true');
   const startDate = await filters.getByLabel('开始日期').inputValue();
   const endDate = await filters.getByLabel('结束日期').inputValue();
   expect((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000).toBe(29);
+  await filters.getByRole('button', { name: '更多筛选' }).click();
+  await expect(filters.getByLabel('方向')).toHaveValue('expense');
+  const dateWidth = await filters.getByLabel('开始日期').evaluate((element) => element.getBoundingClientRect().width);
+  const selectWidth = await filters.getByLabel('方向').evaluate((element) => element.getBoundingClientRect().width);
+  expect(Math.abs(dateWidth - selectWidth)).toBeLessThan(2);
   const summary = page.getByRole('region', { name: '当前筛选统计' });
   await expect(summary).toContainText('共');
   await expect(summary).toContainText('支出 ¥12.34');
+
+  await filters.getByRole('button', { name: '今年以来' }).click();
+  await expect(filters.getByLabel('开始日期')).toHaveValue(`${endDate.slice(0, 4)}-01-01`);
+  await expect(filters.getByLabel('结束日期')).toHaveValue(endDate);
+  const trailingStart = new Date(`${endDate}T00:00:00.000Z`);
+  trailingStart.setUTCDate(trailingStart.getUTCDate() - 364);
+  await filters.getByRole('button', { name: '最近一年' }).click();
+  await expect(filters.getByLabel('开始日期')).toHaveValue(trailingStart.toISOString().slice(0, 10));
+  await expect(filters.getByLabel('结束日期')).toHaveValue(endDate);
 
   await page.goto('/');
   await expect(page.getByText('本月支出')).toBeVisible();

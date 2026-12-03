@@ -143,6 +143,24 @@ export interface MonthCompare {
   categories: Array<{ category: Category; value: CompareValue }>;
 }
 
+export type CompareGranularity = 'month' | 'year';
+
+export interface ManualCompareQuery {
+  granularity: CompareGranularity;
+  periodA: string;
+  periodB: string;
+  kind: BillKind;
+}
+
+export interface ManualCompare {
+  granularity: CompareGranularity;
+  periodA: string;
+  periodB: string;
+  kind: BillKind;
+  totals: Record<'income' | 'expense' | 'balance', CompareValue>;
+  categories: Array<{ category: Category; value: CompareValue }>;
+}
+
 export interface TrendQuery {
   granularity: 'day' | 'month' | 'year';
   startDate: IsoDate;
@@ -167,6 +185,17 @@ export interface CategoryStat {
   category: Category;
   amountCents: number;
   percentage: number;
+}
+
+export interface CategoryBillsQuery extends CategoryStatsQuery {
+  categoryId: string;
+}
+
+export interface CategoryBillDetail {
+  id: string;
+  occurredOn: IsoDate;
+  amountCents: number;
+  note: string | null;
 }
 
 export interface MonthCompareQuery {

@@ -36,6 +36,13 @@ interface CategoryCompareRow extends CategoryAggregateRow {
   b_cents: number;
 }
 
+interface CategoryBillRow {
+  id: string;
+  occurred_on: string;
+  amount_cents: number;
+  note: string | null;
+}
+
 const categoryColumns = `
   categories.id,
   categories.legacy_id,
@@ -109,6 +116,25 @@ export class StatsRepository {
       [range.start, range.end, ledgerId, kind],
     );
     return rows.map((row) => ({ category: mapCategory(row), amountCents: Number(row.amount_cents) }));
+  }
+
+  categoryBills(
+    ledgerId: string,
+    range: DateRange,
+    kind: BillKind,
+    categoryId: string,
+  ): Promise<CategoryBillRow[]> {
+    return this.database.all<CategoryBillRow>(
+      `SELECT id, occurred_on, amount_cents, note
+         FROM bills
+        WHERE ledger_id = ?
+          AND category_id = ?
+          AND kind = ?
+          AND occurred_on >= ?
+          AND occurred_on <= ?
+        ORDER BY amount_cents DESC, occurred_on DESC, created_at DESC`,
+      [ledgerId, categoryId, kind, range.start, range.end],
+    );
   }
 
   totalsForRange(ledgerId: string, range: DateRange): Promise<TotalsRow | null> {

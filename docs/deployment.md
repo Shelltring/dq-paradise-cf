@@ -304,6 +304,41 @@ npx wrangler deploy
 - 自定义域名已在 Cloudflare zone 中激活。
 - 当前 Wrangler 账号不会写到错误账号。
 
+### 8.1 缓存与更新策略
+
+项目使用 `apps/web/public/_headers` 控制 Workers 静态资源响应头：
+
+- `/`、`/index.html`、`/sw.js`、`manifest.webmanifest` 和图标：`Cache-Control: no-cache`，浏览器每次使用前都会向服务端确认版本。
+- `/assets/*`：`Cache-Control: public, max-age=31536000, immutable`。Vite 生成的文件名包含内容哈希，内容不变则文件名不变，可以安全长期缓存。
+- API 响应由 Worker 中的 `Cache-Control: no-store` 控制，不进入浏览器 HTTP 缓存。
+
+Vite PWA 使用 `autoUpdate`：
+
+- 新 Service Worker 安装后立即 `skipWaiting`，激活后接管现有页面。
+- 页面注册时监听更新，并在重新可见或每小时检查一次；新版本激活后自动刷新页面。
+- 预缓存清单会随构建内容更新，不会把旧 `index.html` 永久粘住。
+
+发布后检查响应头：
+
+```bash
+curl -sI https://ledger.zhile.store/ | grep -i cache-control
+curl -sI https://ledger.zhile.store/sw.js | grep -i cache-control
+asset=$(curl -s https://ledger.zhile.store/ | grep -o '/assets/index-[^"]*\.js' | head -1)
+curl -sI "https://ledger.zhile.store$asset" | grep -i cache-control
+```
+
+预期：HTML 和 `sw.js` 为 `no-cache`，带哈希的 JS/CSS 为长期 `immutable`。
+
+### 8.2 Observability
+
+`wrangler.jsonc` 已为 Worker 开启 Observability：
+
+- Logs：启用、100% 采样、invocation logs 持久化。
+- Traces：启用、100% 采样、持久化。
+- Issues：启用。
+
+部署后可在 Cloudflare Dashboard 的 Workers & Pages → `tuanzi-ledger` → Observability 查看。远程脚本 settings API 的 `observability` 字段也会返回当前生效配置。
+
 ## 9. 发布后验收
 
 按顺序完成：
@@ -382,7 +417,7 @@ npm run backup:restore -- \
 - 离线时只显示最近快照；POST 不缓存、不排队、不重放。
 - 登出会先清空当前用户缓存和认证快照，再回到登录页。
 - 浏览器可能回收 Cache Storage；离线快照不能替代 JSON/D1 备份。
-- 发布新版本后，若浏览器仍显示旧资源，先确认 `sw.js` 已更新，再刷新或重新打开 PWA。
+- 正常情况下，发布后页面重新可见或每小时检查到新 `sw.js` 时会自动更新并刷新；只有调试旧缓存时才需要强制刷新。
 
 ## 12. 常见问题
 

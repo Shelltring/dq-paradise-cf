@@ -1,8 +1,5 @@
 export function formatMoney(cents: number): string {
-  return `¥${(cents / 100).toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return `¥${(cents / 100).toFixed(2)}`;
 }
 
 export function formatShortDate(value: string): string {
@@ -17,4 +14,8 @@ export function lastDaysRange(days: number, today: string): { startDate: string;
     startDate: start.toISOString().slice(0, 10),
     endDate: today,
   };
+}
+
+export function thisYearRange(today: string): { startDate: string; endDate: string } {
+  return { startDate: `${today.slice(0, 4)}-01-01`, endDate: today };
 }

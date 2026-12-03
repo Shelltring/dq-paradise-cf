@@ -12,7 +12,7 @@ export function BottomNav() {
     <nav className="bottom-nav" aria-label="主要导航">
       {navigation.map((item) => (
         <NavLink key={item.to} to={item.to} end={item.to === '/'}>
-          <span aria-hidden="true">{item.icon}</span>
+          <span className="bottom-nav__icon" aria-hidden="true">{item.icon}</span>
           <span>{item.label}</span>
         </NavLink>
       ))}

@@ -1,0 +1,9 @@
+# HTML, service worker, manifest and icons must be revalidated so deploys are visible.
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+# Vite emits content-hashed filenames under /assets; safe to cache forever.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

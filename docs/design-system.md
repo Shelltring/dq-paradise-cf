@@ -26,7 +26,9 @@
 
 主题默认跟随系统，用户可手动切换亮色或暗色；暗色采用 Linear 风格的近黑背景、细线边框和主色微发光。
 
-分类十二色：`sage`、`teal`、`mint`、`blue`、`ocean`、`violet`、`amber`、`sand`、`terracotta`、`plum`、`rose`、`slate`。亮暗主题分别定义，分类只保存色键。图标为线性 SVG，创建和编辑类型时以可视网格选择颜色与图标。
+分类十八色：`sage`、`teal`、`mint`、`blue`、`ocean`、`violet`、`amber`、`sand`、`terracotta`、`plum`、`rose`、`slate`、`yellow`、`orange`、`red`、`lime`、`cyan`、`cocoa`。亮暗主题分别定义，分类只保存色键。提供 18 个线性 SVG 图标（含运动、美妆、服饰、VIP），创建和编辑类型时以可视网格选择颜色与图标；移动端色板三行。
+
+金额统一显示为 `¥1234.56`，固定两位小数，不使用千分位逗号。分类排行超过 6 类时默认折叠，由用户手动展开。
 
 ## 3. 间距、圆角与阴影
 

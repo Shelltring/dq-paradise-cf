@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { BillKind } from '@tuanzi/shared';
 import { todayInShanghai } from '@tuanzi/shared';
-import { CategoryDonut } from '../components/stats/CategoryDonut';
-import { MonthCompare } from '../components/stats/MonthCompare';
+import { CategoryRanking } from '../components/stats/CategoryRanking';
+import { ComparePanel } from '../components/stats/ComparePanel';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
-import { formatMoney } from '../features/bills/format';
-import { useCategoryStats, useMonthCompare, useStatsTrend } from '../features/stats/hooks';
+import { formatMoney, lastDaysRange } from '../features/bills/format';
+import { useCategoryStats, useManualCompare, useStatsTrend } from '../features/stats/hooks';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
@@ -35,27 +35,36 @@ function trendLabel(date: string, granularity: 'day' | 'month' | 'year', current
 
 export default function StatsPage() {
   const { user, loading } = useAuth();
-  const currentMonth = todayInShanghai().slice(0, 7);
+  const today = todayInShanghai();
+  const currentMonth = today.slice(0, 7);
+  const currentYear = currentMonth.slice(0, 4);
   const [kind, setKind] = useState<BillKind>('expense');
+  const [categoryRange, setCategoryRange] = useState(() => lastDaysRange(30, today));
+  const [compareMode, setCompareMode] = useState<'month' | 'year'>('month');
+  const [compareOpen, setCompareOpen] = useState(false);
   const [monthA, setMonthA] = useState(currentMonth);
   const [monthB, setMonthB] = useState(shiftMonth(currentMonth, -1));
+  const [yearA, setYearA] = useState(currentYear);
+  const [yearB, setYearB] = useState(String(Number(currentYear) - 1));
   const [granularity, setGranularity] = useState<'day' | 'month' | 'year'>('month');
   const [hoveredTrend, setHoveredTrend] = useState<string | null>(null);
   const [pinnedTrend, setPinnedTrend] = useState<string | null>(null);
   const userId = user?.id ?? '';
-  const year = currentMonth.slice(0, 4);
   const trendRange = granularity === 'day'
     ? { startDate: `${currentMonth}-01`, endDate: monthEnd(currentMonth) }
     : granularity === 'month'
-      ? { startDate: `${year}-01-01`, endDate: `${year}-12-31` }
-      : { startDate: `${Number(year) - 4}-01-01`, endDate: `${year}-12-31` };
+      ? { startDate: `${currentYear}-01-01`, endDate: `${currentYear}-12-31` }
+      : { startDate: `${Number(currentYear) - 4}-01-01`, endDate: `${currentYear}-12-31` };
   const trend = useStatsTrend(userId, { ...trendRange, granularity });
-  const categories = useCategoryStats(userId, {
-    startDate: `${currentMonth}-01`,
-    endDate: monthEnd(currentMonth),
+  const categories = useCategoryStats(userId, { ...categoryRange, kind });
+  const comparePeriodA = compareMode === 'month' ? monthA : yearA;
+  const comparePeriodB = compareMode === 'month' ? monthB : yearB;
+  const compare = useManualCompare(userId, {
+    granularity: compareMode,
+    periodA: comparePeriodA,
+    periodB: comparePeriodB,
     kind,
-  });
-  const compare = useMonthCompare(userId, { monthA, monthB, kind });
+  }, compareOpen);
 
   if (loading) return <Skeleton lines={6} />;
   if (!user) return <ErrorState message="登录状态不可用，请刷新页面或重新登录。" />;
@@ -64,6 +73,7 @@ export default function StatsPage() {
   const activeTrendPoint = (trend.data ?? []).find(
     (point) => point.date === hoveredTrend || point.date === pinnedTrend,
   ) ?? null;
+  const yearOptions = Array.from({ length: 10 }, (_, index) => String(Number(currentYear) - index));
 
   return (
     <div className="page-stack">
@@ -119,7 +129,7 @@ export default function StatsPage() {
                     <i style={{ height: `${Math.max(2, point.expenseCents / max * 100)}%` }} className="trend-bar--expense" />
                     <i style={{ height: `${Math.max(2, point.incomeCents / max * 100)}%` }} className="trend-bar--income" />
                   </span>
-                  <small>{trendLabel(point.date, granularity, year)}</small>
+                  <small>{trendLabel(point.date, granularity, currentYear)}</small>
                 </button>
               );
             })}
@@ -128,27 +138,100 @@ export default function StatsPage() {
       </section>
 
       {categories.isLoading ? <Skeleton lines={4} /> : (
-        <CategoryDonut data={categories.data ?? []} kind={kind} />
+        <CategoryRanking
+          userId={userId}
+          data={categories.data ?? []}
+          kind={kind}
+          startDate={categoryRange.startDate}
+          endDate={categoryRange.endDate}
+          onRangeChange={setCategoryRange}
+        />
       )}
 
-      <section className="stats-section">
-        <div className="manual-controls">
-          <label>
-            <span>对比月份 A</span>
-            <input type="month" value={monthA} onChange={(event) => setMonthA(event.target.value)} />
-          </label>
-          <button type="button" onClick={() => { setMonthA(monthB); setMonthB(monthA); }}>交换月份</button>
-          <label>
-            <span>对比月份 B</span>
-            <input type="month" value={monthB} onChange={(event) => setMonthB(event.target.value)} />
-          </label>
+      <section className="stats-compare" aria-label="期间对比">
+        <div className="section-heading">
+          <div>
+            <p className="section-heading__eyebrow">COMPARE · 手动对比</p>
+            <h2>两个期间，放在一起看</h2>
+          </div>
+          <button
+            type="button"
+            className="compare-toggle"
+            aria-expanded={compareOpen}
+            aria-controls="compare-content"
+            onClick={() => setCompareOpen((current) => !current)}
+          >
+            {compareOpen ? '收起对比' : '展开对比'}
+            <span aria-hidden="true">{compareOpen ? '⌃' : '⌄'}</span>
+          </button>
         </div>
-        {compare.isError ? (
-          <ErrorState
-            message={compare.error instanceof ApiError ? compare.error.message : '月份对比加载失败'}
-            traceId={compare.error instanceof ApiError ? compare.error.traceId : undefined}
-          />
-        ) : compare.isLoading || !compare.data ? <Skeleton lines={4} /> : <MonthCompare data={compare.data} />}
+
+        {compareOpen ? (
+          <div className="compare-content" id="compare-content">
+            <div className="segmented segmented--compact" role="group" aria-label="对比粒度">
+              <button type="button" aria-pressed={compareMode === 'month'} onClick={() => setCompareMode('month')}>月度</button>
+              <button type="button" aria-pressed={compareMode === 'year'} onClick={() => setCompareMode('year')}>年度</button>
+            </div>
+
+            <div className="compare-period-row">
+              <label>
+                <span>对比期 A</span>
+                {compareMode === 'month' ? (
+                  <input
+                    type="month"
+                    value={monthA}
+                    onChange={(event) => {
+                      if (event.target.value) setMonthA(event.target.value);
+                    }}
+                  />
+                ) : (
+                  <select value={yearA} onChange={(event) => setYearA(event.target.value)}>
+                    {yearOptions.map((value) => <option key={value} value={value}>{value}年</option>)}
+                  </select>
+                )}
+              </label>
+              <button
+                type="button"
+                className="compare-swap"
+                aria-label="交换对比期"
+                onClick={() => {
+                  if (compareMode === 'month') {
+                    setMonthA(monthB);
+                    setMonthB(monthA);
+                  } else {
+                    setYearA(yearB);
+                    setYearB(yearA);
+                  }
+                }}
+              >
+                ⇄
+              </button>
+              <label>
+                <span>对比期 B</span>
+                {compareMode === 'month' ? (
+                  <input
+                    type="month"
+                    value={monthB}
+                    onChange={(event) => {
+                      if (event.target.value) setMonthB(event.target.value);
+                    }}
+                  />
+                ) : (
+                  <select value={yearB} onChange={(event) => setYearB(event.target.value)}>
+                    {yearOptions.map((value) => <option key={value} value={value}>{value}年</option>)}
+                  </select>
+                )}
+              </label>
+            </div>
+
+            {compare.isError ? (
+              <ErrorState
+                message={compare.error instanceof ApiError ? compare.error.message : '期间对比加载失败'}
+                traceId={compare.error instanceof ApiError ? compare.error.traceId : undefined}
+              />
+            ) : compare.isLoading || !compare.data ? <Skeleton lines={4} /> : <ComparePanel data={compare.data} />}
+          </div>
+        ) : null}
       </section>
 
     </div>

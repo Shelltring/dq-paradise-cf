@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { BillKind } from '@tuanzi/shared';
 import { createQueryKeys } from '../../lib/query';
-import { fetchCategoryStats, fetchMonthCompare, fetchPeriodCompare, fetchTrend } from './api';
+import { fetchCategoryBills, fetchCategoryStats, fetchManualCompare, fetchTrend } from './api';
 
 export function useStatsTrend(
   userId: string,
@@ -25,21 +25,25 @@ export function useCategoryStats(
   });
 }
 
-export function useMonthCompare(
+export function useCategoryBills(
   userId: string,
-  query: { monthA: string; monthB: string; kind: BillKind },
+  query: { startDate: string; endDate: string; kind: BillKind; categoryId: string | null },
 ) {
   return useQuery({
-    queryKey: createQueryKeys(userId).stats('compare', query),
-    queryFn: () => fetchMonthCompare(query),
-    enabled: Boolean(userId),
+    queryKey: createQueryKeys(userId).stats('category-bills', query),
+    queryFn: () => fetchCategoryBills({ ...query, categoryId: query.categoryId ?? '' }),
+    enabled: Boolean(userId) && Boolean(query.categoryId),
   });
 }
 
-export function usePeriodCompare(userId: string, granularity: 'month' | 'year') {
+export function useManualCompare(
+  userId: string,
+  query: { granularity: 'month' | 'year'; periodA: string; periodB: string; kind: BillKind },
+  enabled = true,
+) {
   return useQuery({
-    queryKey: createQueryKeys(userId).stats('period', { granularity }),
-    queryFn: () => fetchPeriodCompare(granularity),
-    enabled: Boolean(userId),
+    queryKey: createQueryKeys(userId).stats('compare-periods', query),
+    queryFn: () => fetchManualCompare(query),
+    enabled: enabled && Boolean(userId) && Boolean(query.periodA) && Boolean(query.periodB),
   });
 }

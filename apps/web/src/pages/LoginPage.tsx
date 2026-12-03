@@ -35,7 +35,7 @@ export default function LoginPage() {
       <section className="login-card">
         <img src="/icons/onigiri.svg" alt="" />
         <p className="section-heading__eyebrow">TUANZI LEDGER · 团子记账</p>
-        <h1>欢迎回到两个人的小账本。</h1>
+        <h1>欢迎回到我们的小账本。</h1>
         <p className="muted-copy">请使用已绑定的邮箱和密码登录。</p>
         <form className="bill-form" onSubmit={submit}>
           <TextInput

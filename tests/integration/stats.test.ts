@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   ApiResponse,
   BillKind,
+  CategoryBillDetail,
   CategoryStat,
   DashboardSummary,
   Database,
+  ManualCompare,
   MonthCompare,
   PeriodCompare,
   Principal,
@@ -264,6 +266,26 @@ describe('StatsService category shares', () => {
     })).resolves.toEqual([]);
   });
 
+  it('returns category details sorted by amount descending', async () => {
+    const { database, service } = await createStatsHarness();
+    await seedCompareFixture(database);
+    await insertBill(database, {
+      kind: 'expense',
+      categoryId: foodCategoryId,
+      amountCents: 800,
+      occurredOn: '2026-01-20',
+    });
+
+    const details = await service.categoryBills(principal, {
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      kind: 'expense',
+      categoryId: foodCategoryId,
+    });
+    expect(details.map((item) => item.amountCents)).toEqual([1500, 800]);
+    expect(details[0]).toMatchObject({ occurredOn: '2026-01-05' });
+  });
+
   it('keeps rounded category shares within 0.01 of 100 percent', async () => {
     const { database, service } = await createStatsHarness();
     const categoryIds = Array.from({ length: 6 }, () => crypto.randomUUID());
@@ -360,6 +382,49 @@ describe('StatsService manual month comparison', () => {
   });
 });
 
+describe('StatsService manual period comparison', () => {
+  it('compares full calendar years', async () => {
+    const { database, service } = await createStatsHarness();
+    await seedCompareFixture(database);
+    await insertBill(database, {
+      kind: 'expense',
+      categoryId: expenseOtherId,
+      amountCents: 700,
+      occurredOn: '2025-06-15',
+    });
+
+    const result = await service.comparePeriods(principal, {
+      granularity: 'year',
+      periodA: '2026',
+      periodB: '2025',
+      kind: 'expense',
+    });
+
+    expect(result).toMatchObject({
+      granularity: 'year',
+      periodA: '2026',
+      periodB: '2025',
+      totals: { expense: { a: 5500, b: 700, difference: 4800, higher: 'a' } },
+    });
+    expect(result.categories.find(({ category }) => category.id === expenseOtherId)?.value).toMatchObject({
+      a: 3500,
+      b: 700,
+      difference: 2800,
+      higher: 'a',
+    });
+  });
+
+  it('rejects comparing the same period', async () => {
+    const { service } = await createStatsHarness();
+    await expect(service.comparePeriods(principal, {
+      granularity: 'month',
+      periodA: '2026-01',
+      periodB: '2026-01',
+      kind: 'expense',
+    })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+});
+
 describe('StatsService period comparison', () => {
   it('compares month-to-date with the same clamped day in the previous month', async () => {
     vi.useFakeTimers();
@@ -434,7 +499,9 @@ describe('stats HTTP routes', () => {
     const dashboard = await send(harness, '/api/dashboard?month=2026-01');
     const trend = await send(harness, '/api/stats/trend?start_date=2026-01-01&end_date=2026-01-31&granularity=month&kind=expense');
     const categories = await send(harness, '/api/stats/categories?start_date=2026-01-01&end_date=2026-01-31&kind=expense');
+    const categoryBills = await send(harness, `/api/stats/category-bills?start_date=2026-01-01&end_date=2026-01-31&kind=expense&category_id=${foodCategoryId}`);
     const compare = await send(harness, '/api/stats/compare?month_a=2026-01&month_b=2026-02&kind=expense');
+    const periodCompare = await send(harness, '/api/stats/compare-periods?granularity=year&period_a=2026&period_b=2025&kind=expense');
 
     await expect(readBody<DashboardSummary>(dashboard)).resolves.toMatchObject({
       data: { month: '2026-01', expenseCents: 3000 },
@@ -448,8 +515,14 @@ describe('stats HTTP routes', () => {
       category: { name: '餐饮' },
       amountCents: 1500,
     });
+    await expect(readBody<CategoryBillDetail[]>(categoryBills)).resolves.toMatchObject({
+      data: [{ amountCents: 1500, occurredOn: '2026-01-05' }],
+    });
     await expect(readBody<MonthCompare>(compare)).resolves.toMatchObject({
       data: { monthA: '2026-01', monthB: '2026-02', kind: 'expense' },
+    });
+    await expect(readBody<ManualCompare>(periodCompare)).resolves.toMatchObject({
+      data: { granularity: 'year', periodA: '2026', periodB: '2025', kind: 'expense' },
     });
   });
 
@@ -478,6 +551,8 @@ describe('stats HTTP routes', () => {
     '/api/dashboard?month=2026-13',
     '/api/stats/trend?start_date=2026-01-01&end_date=2026-01-31&granularity=week',
     '/api/stats/categories?start_date=2026-02-30&end_date=2026-03-01&kind=expense',
+    '/api/stats/category-bills?start_date=2026-01-01&end_date=2026-01-31&kind=expense&category_id=bad',
+    '/api/stats/compare-periods?granularity=year&period_a=2026-01&period_b=2025&kind=expense',
     '/api/stats/period-compare?granularity=week',
   ])('rejects invalid HTTP query %s', async (path) => {
     const harness = await createHttpHarness();
