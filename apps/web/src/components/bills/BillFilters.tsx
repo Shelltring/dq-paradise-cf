@@ -10,7 +10,7 @@ export function BillFilters({ query, categories, onChange }: {
 }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const update = (
-    field: 'startDate' | 'endDate' | 'kind' | 'categoryId',
+    field: 'startDate' | 'endDate' | 'kind' | 'categoryId' | 'note',
     value: string | undefined,
   ) => {
     const next: BillListQuery = { ...query, page: 1 };
@@ -91,6 +91,15 @@ export function BillFilters({ query, categories, onChange }: {
               <option value="">全部类型</option>
               {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
             </select>
+          </label>
+          <label className="bill-filter-note">
+            <span>备注关键词</span>
+            <input
+              type="text"
+              placeholder="输入备注关键词，模糊匹配"
+              value={query.note ?? ''}
+              onChange={(event) => update('note', event.target.value || undefined)}
+            />
           </label>
         </div>
       ) : null}

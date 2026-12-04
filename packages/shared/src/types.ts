@@ -78,6 +78,7 @@ export interface BillListQuery {
   kind?: BillKind;
   categoryId?: string;
   creatorId?: string;
+  note?: string;
   page?: number;
   pageSize?: number;
 }

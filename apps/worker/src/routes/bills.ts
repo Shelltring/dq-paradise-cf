@@ -48,6 +48,7 @@ function toBillListQuery(data: {
   kind?: BillListQuery['kind'];
   category_id?: string | undefined;
   creator_id?: string | undefined;
+  note?: string | undefined;
   page?: number | undefined;
   page_size?: number | undefined;
 }): BillListQuery {
@@ -58,6 +59,7 @@ function toBillListQuery(data: {
   if (data.kind !== undefined) query.kind = data.kind;
   if (data.category_id !== undefined) query.categoryId = data.category_id;
   if (data.creator_id !== undefined) query.creatorId = data.creator_id;
+  if (data.note !== undefined) query.note = data.note;
   if (data.page !== undefined) query.page = data.page;
   if (data.page_size !== undefined) query.pageSize = data.page_size;
   return query;

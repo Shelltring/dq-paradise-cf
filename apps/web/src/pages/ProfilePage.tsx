@@ -49,7 +49,7 @@ export default function ProfilePage() {
       <header className="page-heading">
         <div>
           <p className="section-heading__eyebrow">PROFILE · 我的</p>
-          <h1>{user.nickname}，这本团子账由我们一起照看。</h1>
+          <h1>{user.nickname}，这本团子账我们一起照看。</h1>
         </div>
       </header>
 

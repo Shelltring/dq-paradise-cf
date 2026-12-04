@@ -43,6 +43,7 @@ function normalizeQuery(query: BillListQuery): BillListQuery {
   if (result.data.kind !== undefined) normalized.kind = result.data.kind;
   if (result.data.categoryId !== undefined) normalized.categoryId = result.data.categoryId;
   if (result.data.creatorId !== undefined) normalized.creatorId = result.data.creatorId;
+  if (result.data.note !== undefined && result.data.note !== '') normalized.note = result.data.note;
   if (result.data.page !== undefined) normalized.page = result.data.page;
   if (result.data.pageSize !== undefined) normalized.pageSize = result.data.pageSize;
   return normalized;

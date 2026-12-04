@@ -221,6 +221,11 @@ export class BillRepository {
       conditions.push('bills.creator_id = ?');
       params.push(query.creatorId);
     }
+    if (query.note) {
+      const escaped = query.note.replace(/[\\%_]/g, '\\$&');
+      conditions.push("bills.note LIKE ? ESCAPE '\\'");
+      params.push(`%${escaped}%`);
+    }
     return { where: conditions.join(' AND '), params };
   }
 

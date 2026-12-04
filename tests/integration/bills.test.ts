@@ -304,6 +304,21 @@ describe('BillService', () => {
     expect(paged.items[0]?.occurredOn).toBe('2026-01-09');
   });
 
+  it('filters by a fuzzy note and treats wildcard characters literally', async () => {
+    const { principalA, service } = await createServiceHarness();
+    await service.create(principalA, billInput({ amount: '1.00', occurredOn: '2026-01-10', note: '咖啡' }));
+    await service.create(principalA, billInput({ amount: '2.00', occurredOn: '2026-01-09', note: '咖啡和蛋糕' }));
+    await service.create(principalA, billInput({ amount: '3.00', occurredOn: '2026-01-08', note: '打车' }));
+    await service.create(principalA, billInput({ amount: '4.00', occurredOn: '2026-01-07', note: '100%返现' }));
+
+    const coffee = await service.list(principalA, { note: '咖啡' });
+    expect(coffee.items.map((bill) => bill.note)).toEqual(['咖啡', '咖啡和蛋糕']);
+    expect(coffee.summary.totalCount).toBe(2);
+
+    const percent = await service.list(principalA, { note: '%' });
+    expect(percent.items.map((bill) => bill.note)).toEqual(['100%返现']);
+  });
+
   it('filters by an inclusive date range and rejects reversed ranges', async () => {
     const { principalA, service } = await createServiceHarness();
     await service.create(principalA, billInput({ amount: '1.00', occurredOn: '2026-01-05' }));
@@ -389,7 +404,7 @@ describe('BillService', () => {
 describe('Bill HTTP routes', () => {
   it('supports list, create, update and delete action endpoints', async () => {
     const harness = await createHttpHarness();
-    const createResponse = await send(harness, '/api/bills/create', postJson(billInput()));
+    const createResponse = await send(harness, '/api/bills/create', postJson(billInput({ note: '午饭' })));
     const created = await readBody<Bill>(createResponse);
     expect(createResponse.status).toBe(201);
     const id = created.data?.id ?? '';
@@ -397,6 +412,11 @@ describe('Bill HTTP routes', () => {
     const listResponse = await send(harness, '/api/bills?month=2026-01&kind=expense&page=1&page_size=1');
     await expect(readBody<BillListResult>(listResponse)).resolves.toMatchObject({
       data: { total: 1, page: 1, pageSize: 1 },
+    });
+
+    const noteResponse = await send(harness, `/api/bills?note=${encodeURIComponent('午饭')}`);
+    await expect(readBody<BillListResult>(noteResponse)).resolves.toMatchObject({
+      data: { total: 1 },
     });
 
     const updateResponse = await send(harness, '/api/bills/update', postJson({

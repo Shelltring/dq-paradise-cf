@@ -4,6 +4,7 @@ import { todayInShanghai } from '@tuanzi/shared';
 import { BillList } from '../components/bills/BillList';
 import { TrendChart } from '../components/charts/TrendChart';
 import { DailyAlmanac } from '../components/dashboard/DailyAlmanac';
+import { WeatherWidget } from '../components/dashboard/WeatherWidget';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -50,19 +51,22 @@ export default function DashboardPage() {
           <p className="section-heading__eyebrow">OVERVIEW · 概览</p>
           <h1>{user.nickname}，今天也把日子记成团子。</h1>
         </div>
-        <div className="month-switcher">
-          <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="上个月">‹</button>
-          <input
-            aria-label="概览月份"
-            type="month"
-            value={month}
-            onChange={(event) => setMonth(
-              /^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)
-                ? event.target.value
-                : todayInShanghai().slice(0, 7),
-            )}
-          />
-          <button type="button" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="下个月">›</button>
+        <div className="overview-tools">
+          <div className="month-switcher">
+            <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="上个月">‹</button>
+            <input
+              aria-label="概览月份"
+              type="month"
+              value={month}
+              onChange={(event) => setMonth(
+                /^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)
+                  ? event.target.value
+                  : todayInShanghai().slice(0, 7),
+              )}
+            />
+            <button type="button" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="下个月">›</button>
+          </div>
+          <WeatherWidget />
         </div>
       </header>
 
@@ -78,11 +82,6 @@ export default function DashboardPage() {
               <span>本月支出</span>
               <strong>{formatMoney(data.expenseCents)}</strong>
               <small>认真生活的证据</small>
-            </article>
-            <article className="metric-card metric-card--balance">
-              <span>本月结余</span>
-              <strong>{formatMoney(data.balanceCents)}</strong>
-              <small>留给未来的小余量</small>
             </article>
           </section>
           <TrendChart points={data.trend} />

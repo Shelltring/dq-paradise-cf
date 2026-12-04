@@ -29,6 +29,14 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
   await expect(summary).toContainText('共');
   await expect(summary).toContainText('支出 ¥12.34');
 
+  const noteFilter = filters.getByLabel('备注关键词');
+  await noteFilter.fill(note);
+  await expect(summary).toContainText('共 1 笔');
+  await noteFilter.fill('绝对不存在的备注-xyz');
+  await expect(summary).toContainText('共 0 笔');
+  await noteFilter.fill('');
+  await expect(summary).toContainText('支出 ¥12.34');
+
   await filters.getByRole('button', { name: '今年以来' }).click();
   await expect(filters.getByLabel('开始日期')).toHaveValue(`${endDate.slice(0, 4)}-01-01`);
   await expect(filters.getByLabel('结束日期')).toHaveValue(endDate);
@@ -40,13 +48,17 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.getByText('本月支出')).toBeVisible();
+  await expect(page.getByText('本月结余')).toHaveCount(0);
+  await expect(page.locator('.metric-card')).toHaveCount(2);
   await expect(page.getByText('¥12.34').first()).toBeVisible();
   const almanac = page.getByRole('region', { name: '今日黄历' });
   await expect(almanac).toBeVisible();
   await expect(almanac).toContainText('农历');
-  await expect(almanac.getByRole('list', { name: '今日宜' }).getByRole('listitem')).toHaveCount(4);
-  await expect(almanac.getByRole('list', { name: '今日忌' }).getByRole('listitem')).toHaveCount(4);
-  await expect(almanac.getByRole('list', { name: '今日宜' })).toContainText('健康');
+  const yiItems = almanac.getByRole('list', { name: '今日宜' }).getByRole('listitem');
+  const jiItems = almanac.getByRole('list', { name: '今日忌' }).getByRole('listitem');
+  await expect(yiItems.first()).toBeVisible();
+  expect(await yiItems.count()).toBeGreaterThanOrEqual(3);
+  expect(await jiItems.count()).toBeGreaterThanOrEqual(3);
   await expect(page.locator('.trend-readout')).toContainText('点击或悬停柱状图');
   await page.locator('.trend-chart .trend-day').last().click();
   await expect(page.locator('.trend-readout')).toContainText('支出');

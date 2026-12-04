@@ -125,6 +125,7 @@ export const billListQuerySchema = z.object({
   kind: z.enum(['expense', 'income']).optional(),
   categoryId: z.string().uuid().optional(),
   creatorId: z.string().uuid().optional(),
+  note: z.string().trim().max(60).optional(),
   page: z.number().int().min(1).max(MAX_BILL_PAGE).optional(),
   pageSize: z.number().int().min(1).max(100).optional(),
 }).superRefine(validateDateRange);
@@ -142,6 +143,7 @@ export const billListHttpQuerySchema = z.object({
   kind: z.enum(['expense', 'income']).optional(),
   category_id: z.string().uuid().optional(),
   creator_id: z.string().uuid().optional(),
+  note: z.string().trim().max(60).optional(),
   page: billPageParamSchema.optional(),
   page_size: pageParamSchema.pipe(z.number().int().max(100)).optional(),
 }).superRefine((value, context) => {

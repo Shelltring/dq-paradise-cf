@@ -16,6 +16,7 @@ export function fetchBills(query: BillListQuery): Promise<BillListResult> {
     kind: query.kind,
     category_id: query.categoryId,
     creator_id: query.creatorId,
+    note: query.note,
     page: query.page,
     page_size: query.pageSize,
   });
