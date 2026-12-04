@@ -41,7 +41,6 @@ export default function StatsPage() {
   const [kind, setKind] = useState<BillKind>('expense');
   const [categoryRange, setCategoryRange] = useState(() => lastDaysRange(30, today));
   const [compareMode, setCompareMode] = useState<'month' | 'year'>('month');
-  const [compareOpen, setCompareOpen] = useState(false);
   const [monthA, setMonthA] = useState(currentMonth);
   const [monthB, setMonthB] = useState(shiftMonth(currentMonth, -1));
   const [yearA, setYearA] = useState(currentYear);
@@ -64,7 +63,7 @@ export default function StatsPage() {
     periodA: comparePeriodA,
     periodB: comparePeriodB,
     kind,
-  }, compareOpen);
+  });
 
   if (loading) return <Skeleton lines={6} />;
   if (!user) return <ErrorState message="登录状态不可用，请刷新页面或重新登录。" />;
@@ -154,25 +153,13 @@ export default function StatsPage() {
             <p className="section-heading__eyebrow">COMPARE · 手动对比</p>
             <h2>两个期间，放在一起看</h2>
           </div>
-          <button
-            type="button"
-            className="compare-toggle"
-            aria-expanded={compareOpen}
-            aria-controls="compare-content"
-            onClick={() => setCompareOpen((current) => !current)}
-          >
-            {compareOpen ? '收起对比' : '展开对比'}
-            <span aria-hidden="true">{compareOpen ? '⌃' : '⌄'}</span>
-          </button>
+          <div className="segmented segmented--compact" role="group" aria-label="对比粒度">
+            <button type="button" aria-pressed={compareMode === 'month'} onClick={() => setCompareMode('month')}>月度</button>
+            <button type="button" aria-pressed={compareMode === 'year'} onClick={() => setCompareMode('year')}>年度</button>
+          </div>
         </div>
 
-        {compareOpen ? (
-          <div className="compare-content" id="compare-content">
-            <div className="segmented segmented--compact" role="group" aria-label="对比粒度">
-              <button type="button" aria-pressed={compareMode === 'month'} onClick={() => setCompareMode('month')}>月度</button>
-              <button type="button" aria-pressed={compareMode === 'year'} onClick={() => setCompareMode('year')}>年度</button>
-            </div>
-
+        <div className="compare-content">
             <div className="compare-period-row">
               <label>
                 <span>对比期 A</span>
@@ -230,8 +217,7 @@ export default function StatsPage() {
                 traceId={compare.error instanceof ApiError ? compare.error.traceId : undefined}
               />
             ) : compare.isLoading || !compare.data ? <Skeleton lines={4} /> : <ComparePanel data={compare.data} />}
-          </div>
-        ) : null}
+        </div>
       </section>
 
     </div>

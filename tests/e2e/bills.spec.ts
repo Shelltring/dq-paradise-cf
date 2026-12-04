@@ -41,6 +41,12 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('本月支出')).toBeVisible();
   await expect(page.getByText('¥12.34').first()).toBeVisible();
+  const almanac = page.getByRole('region', { name: '今日黄历' });
+  await expect(almanac).toBeVisible();
+  await expect(almanac).toContainText('农历');
+  await expect(almanac.getByRole('list', { name: '今日宜' }).getByRole('listitem')).toHaveCount(4);
+  await expect(almanac.getByRole('list', { name: '今日忌' }).getByRole('listitem')).toHaveCount(4);
+  await expect(almanac.getByRole('list', { name: '今日宜' })).toContainText('健康');
   await expect(page.locator('.trend-readout')).toContainText('点击或悬停柱状图');
   await page.locator('.trend-chart .trend-day').last().click();
   await expect(page.locator('.trend-readout')).toContainText('支出');

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { todayInShanghai } from '@tuanzi/shared';
 import { BillList } from '../components/bills/BillList';
 import { TrendChart } from '../components/charts/TrendChart';
+import { DailyAlmanac } from '../components/dashboard/DailyAlmanac';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -85,6 +86,7 @@ export default function DashboardPage() {
             </article>
           </section>
           <TrendChart points={data.trend} />
+          <DailyAlmanac />
           <section>
             <div className="section-heading">
               <div>

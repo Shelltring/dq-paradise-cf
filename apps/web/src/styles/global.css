@@ -279,6 +279,135 @@ svg {
   background: transparent;
 }
 
+.almanac {
+  --almanac-yi-ink: #8a6100;
+  --almanac-ji-ink: #a52a2a;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+[data-theme='dark'] .almanac {
+  --almanac-yi-ink: #ffd36b;
+  --almanac-ji-ink: #ff9d9d;
+}
+
+.almanac__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.almanac__head h2 {
+  margin: var(--space-1) 0 0;
+  font-size: 1.18rem;
+}
+
+.almanac__meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac__panels {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.almanac-panel {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+
+.almanac-panel--yi {
+  border-color: color-mix(in srgb, #e8a800 26%, var(--color-border));
+  background: color-mix(in srgb, #ffb900 8%, var(--color-surface));
+}
+
+.almanac-panel--ji {
+  border-color: color-mix(in srgb, #d64545 24%, var(--color-border));
+  background: color-mix(in srgb, #d64545 7%, var(--color-surface));
+}
+
+.almanac-panel__mark {
+  display: grid;
+  place-items: center;
+  font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.almanac-panel--yi .almanac-panel__mark {
+  color: var(--almanac-yi-ink);
+  background: color-mix(in srgb, #ffb900 24%, transparent);
+}
+
+.almanac-panel--ji .almanac-panel__mark {
+  color: var(--almanac-ji-ink);
+  background: color-mix(in srgb, #d64545 18%, transparent);
+}
+
+.almanac-panel__list {
+  display: grid;
+  margin: 0;
+  padding: 4px 12px;
+  list-style: none;
+}
+
+.almanac-panel__list li {
+  display: grid;
+  gap: 2px;
+  padding: 7px 0;
+  border-top: 1px dashed color-mix(in srgb, var(--color-border) 85%, transparent);
+}
+
+.almanac-panel__list li:first-child {
+  border-top: 0;
+}
+
+.almanac-panel__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.almanac-panel__title strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.almanac-panel__title span {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 0.6rem;
+  line-height: 1.5;
+}
+
+.almanac-panel__list p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
 .metric-grid {
   display: grid;
   gap: var(--space-3);
@@ -1112,10 +1241,10 @@ svg {
   display: grid;
   min-width: 0;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding: 9px 0;
   border-top: 1px solid var(--color-border);
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
 }
 
 .category-detail__list li:first-child {
@@ -1124,16 +1253,36 @@ svg {
 
 .category-detail__list time {
   color: var(--color-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
 
-.category-detail__list span {
+.category-detail__note {
+  display: block;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
+  padding: 0;
+  border: 0;
   color: var(--color-text);
+  background: transparent;
   font-size: 0.78rem;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.category-detail__list li.is-revealed .category-detail__note {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.category-detail__empty {
+  color: var(--color-muted);
+  font-size: 0.78rem;
 }
 
 .category-detail__list strong {
@@ -1167,11 +1316,21 @@ svg {
   cursor: pointer;
 }
 
-.compare-toggle {
+.compare-content {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.compare-body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.compare-summary-toggle {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  align-self: flex-start;
+  justify-self: start;
   gap: 4px;
   padding: 4px 10px;
   border: 1px solid var(--color-border);
@@ -1183,9 +1342,67 @@ svg {
   cursor: pointer;
 }
 
-.compare-content {
+.compare-summary {
   display: grid;
-  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare-metric {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: 10px 8px;
+}
+
+.compare-metric + .compare-metric {
+  border-left: 1px solid var(--color-border);
+}
+
+.compare-metric h3,
+.compare-metric p {
+  margin: 0;
+}
+
+.compare-metric h3 {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.compare-metric__value {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.compare-metric__value > span {
+  color: var(--color-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.compare-metric__value strong {
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-metric__value[data-highlighted='true'] strong {
+  color: var(--color-primary);
+}
+
+.compare-metric p {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .category-compare {
@@ -1696,6 +1913,30 @@ svg {
 
   .month-switcher {
     align-self: flex-start;
+  }
+
+  .almanac {
+    padding: var(--space-4);
+  }
+
+  .almanac__panels {
+    grid-template-columns: 1fr;
+  }
+
+  .almanac-panel {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+
+  .almanac-panel__mark {
+    font-size: 1.6rem;
+  }
+
+  .almanac-panel__list {
+    padding: 2px 10px;
+  }
+
+  .almanac-panel__list li {
+    padding: 6px 0;
   }
 }
 

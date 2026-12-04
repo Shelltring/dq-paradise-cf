@@ -58,14 +58,20 @@ test('ranks categories, compares arbitrary periods in one row and supports yearl
   await expect(detailDialog).toContainText('上月统计');
   await expect(detailDialog).toContainText('本月统计');
   await expect(detailDialog.locator('li').first()).toContainText('¥20.00');
+  const longNote = detailDialog.getByRole('button', { name: '上月统计' });
+  await expect(longNote).toHaveAttribute('title', '上月统计');
+  await longNote.click();
+  await expect(longNote).toHaveAttribute('aria-expanded', 'true');
   await detailDialog.getByRole('button', { name: '关闭' }).click();
 
   const compare = page.getByRole('region', { name: '期间对比' });
-  await expect(compare.getByLabel('对比期 A')).toHaveCount(0);
-  await expect(compare.getByRole('button', { name: '展开对比' })).toHaveAttribute('aria-expanded', 'false');
-  await compare.getByRole('button', { name: '展开对比' }).click();
+  const summaryToggle = compare.getByRole('button', { name: '收入与支出对比' });
+  await expect(summaryToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(compare.locator('.compare-summary')).toHaveCount(0);
   await expect(compare.getByRole('button', { name: '月度' })).toHaveAttribute('aria-pressed', 'true');
   await expect(compare.getByText('结余')).toHaveCount(0);
+  await summaryToggle.click();
+  await expect(compare.locator('.compare-summary')).toHaveCount(1);
   const periodA = compare.getByLabel('对比期 A');
   const periodB = compare.getByLabel('对比期 B');
   const boxA = await periodA.boundingBox();

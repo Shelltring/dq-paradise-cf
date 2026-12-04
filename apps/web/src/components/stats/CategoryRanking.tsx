@@ -18,6 +18,7 @@ export function CategoryRanking({ userId, data, kind, startDate, endDate, onRang
 }) {
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<CategoryStat | null>(null);
+  const [revealedNote, setRevealedNote] = useState<string | null>(null);
   const sorted = [...data].sort((a, b) => b.amountCents - a.amountCents);
   const visible = expanded ? sorted : sorted.slice(0, COLLAPSED_COUNT);
   const hiddenCount = Math.max(0, sorted.length - COLLAPSED_COUNT);
@@ -72,7 +73,10 @@ export function CategoryRanking({ userId, data, kind, startDate, endDate, onRang
                   type="button"
                   className="category-rank"
                   aria-label={`查看${item.category.name}明细`}
-                  onClick={() => setSelected(item)}
+                  onClick={() => {
+                    setRevealedNote(null);
+                    setSelected(item);
+                  }}
                 >
                   <CategoryIcon iconKey={item.category.iconKey} colorKey={item.category.colorKey} />
                   <div className="category-rank__main">
@@ -114,7 +118,10 @@ export function CategoryRanking({ userId, data, kind, startDate, endDate, onRang
       <Dialog
         open={Boolean(selected)}
         title={selected ? `${selected.category.name} · 记账明细` : '分类明细'}
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          setSelected(null);
+          setRevealedNote(null);
+        }}
       >
         <div className="category-detail">
           <p className="category-detail__meta">
@@ -128,9 +135,19 @@ export function CategoryRanking({ userId, data, kind, startDate, endDate, onRang
           {details.data?.length ? (
             <ul className="category-detail__list">
               {details.data.map((bill) => (
-                <li key={bill.id}>
+                <li className={revealedNote === bill.id ? 'is-revealed' : ''} key={bill.id}>
                   <time dateTime={bill.occurredOn}>{bill.occurredOn}</time>
-                  <span>{bill.note || '无描述'}</span>
+                  {bill.note ? (
+                    <button
+                      type="button"
+                      className="category-detail__note"
+                      title={bill.note}
+                      aria-expanded={revealedNote === bill.id}
+                      onClick={() => setRevealedNote((current) => current === bill.id ? null : bill.id)}
+                    >
+                      {bill.note}
+                    </button>
+                  ) : <span className="category-detail__empty">-</span>}
                   <strong>{formatMoney(bill.amountCents)}</strong>
                 </li>
               ))}
