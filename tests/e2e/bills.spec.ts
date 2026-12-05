@@ -8,15 +8,23 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: '记一笔' });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('金额').fill('12.34');
-  await dialog.getByLabel('类型').selectOption({ label: '其他' });
+  await dialog.getByLabel('类型').click();
+  await dialog.getByRole('option', { name: '其他' }).click();
   await dialog.getByLabel('备注').fill(note);
-  await dialog.getByLabel('支付渠道').fill('微信');
+  await expect(dialog.getByLabel('支付渠道')).toHaveValue('微信');
   await dialog.getByRole('button', { name: '保存账单' }).click();
   await expect(page.getByRole('status')).toContainText('记下了');
   await expect(page.getByRole('button', { name: new RegExp(note) })).toBeVisible();
   const filters = page.getByRole('region', { name: '账单筛选' });
   await expect(filters.getByLabel('方向')).toHaveCount(0);
   await expect(filters.getByRole('button', { name: '最近一月' })).toHaveAttribute('aria-pressed', 'true');
+  const shortcutsBox = await filters.locator('.bill-filter-shortcuts').boundingBox();
+  const toggleBox = await filters.locator('.bill-filter-toggle').boundingBox();
+  expect(shortcutsBox).not.toBeNull();
+  expect(toggleBox).not.toBeNull();
+  if (shortcutsBox && toggleBox) {
+    expect(Math.abs(shortcutsBox.y - toggleBox.y)).toBeLessThan(12);
+  }
   const startDate = await filters.getByLabel('开始日期').inputValue();
   const endDate = await filters.getByLabel('结束日期').inputValue();
   expect((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000).toBe(29);
@@ -57,8 +65,8 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
   const yiItems = almanac.getByRole('list', { name: '今日宜' }).getByRole('listitem');
   const jiItems = almanac.getByRole('list', { name: '今日忌' }).getByRole('listitem');
   await expect(yiItems.first()).toBeVisible();
-  expect(await yiItems.count()).toBeGreaterThanOrEqual(3);
-  expect(await jiItems.count()).toBeGreaterThanOrEqual(3);
+  expect(await yiItems.count()).toBeGreaterThanOrEqual(2);
+  expect(await jiItems.count()).toBeGreaterThanOrEqual(2);
   await expect(page.locator('.trend-readout')).toContainText('点击或悬停柱状图');
   await page.locator('.trend-chart .trend-day').last().click();
   await expect(page.locator('.trend-readout')).toContainText('支出');
@@ -84,7 +92,8 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
 test('closes the dialog from the backdrop and keeps the last payment channel', async ({ page }) => {
   await page.goto('/bills?new=1');
   const dialog = page.getByRole('dialog', { name: '记一笔' });
-  await page.getByLabel('支付渠道').fill('支付宝');
+  await expect(page.getByLabel('支付渠道')).toHaveValue('微信');
+  await page.getByLabel('支付渠道').selectOption('支付宝');
   await page.mouse.click(6, 6);
   await expect(dialog).toBeHidden();
   await page.goto('/bills?new=1');

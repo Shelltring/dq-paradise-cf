@@ -253,6 +253,7 @@ svg {
 
 .month-switcher {
   display: flex;
+  min-height: 46px;
   align-items: center;
   gap: 4px;
   padding: 4px;
@@ -811,6 +812,11 @@ svg {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.bill-filter-advanced > label,
+.bill-filter-advanced > .category-picker {
+  align-content: start;
+}
+
 .bill-filter-note {
   grid-column: 1 / -1;
 }
@@ -1044,6 +1050,94 @@ svg {
   place-items: center;
   border-radius: var(--radius-md);
   font-weight: 800;
+}
+
+.category-picker {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.category-picker__trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-picker__trigger:hover,
+.category-picker__trigger:focus-visible {
+  border-color: color-mix(in srgb, var(--color-primary) 46%, var(--color-border));
+}
+
+.category-picker .category-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+}
+
+.category-picker .category-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.category-picker__value {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-picker__arrow {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.category-picker__list {
+  display: grid;
+  max-height: 216px;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+  box-shadow: var(--shadow-card);
+  overscroll-behavior: contain;
+}
+
+.category-picker__list li button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background: transparent;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-picker__list li button:hover,
+.category-picker__list li[aria-selected='true'] button {
+  background: var(--color-primary-soft);
 }
 
 .option-picker {
@@ -2106,6 +2200,33 @@ svg {
     grid-template-columns: 1fr 1fr;
   }
 
+  .bill-filter-tools {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .bill-filter-shortcuts {
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .bill-filter-shortcuts > span {
+    display: none;
+  }
+
+  .bill-filter-shortcuts button {
+    padding: 4px 7px;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  .bill-filter-toggle {
+    flex: 0 0 auto;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
   .category-compare__row {
     grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
   }
@@ -2123,28 +2244,44 @@ svg {
     width: 100%;
     justify-content: flex-start;
     flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .month-switcher {
     flex: 0 0 auto;
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .month-switcher button {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
+
+  .month-switcher input {
+    width: 108px;
+    font-size: 0.8rem;
   }
 
   .weather-pill {
     flex: 1 1 auto;
+    gap: 8px;
+    padding: 4px 9px;
     overflow: hidden;
   }
 
   .weather-pill__city {
-    max-width: 6.5em;
-    font-size: 0.68rem;
+    max-width: 7em;
+    font-size: 0.7rem;
   }
 
   .weather-pill__desc {
-    font-size: 0.6rem;
+    font-size: 0.62rem;
   }
 
   .weather-pill__temp {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .almanac {

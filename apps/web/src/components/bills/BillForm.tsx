@@ -4,8 +4,10 @@ import { todayInShanghai } from '@tuanzi/shared';
 import { Dialog } from '../ui/Dialog';
 import { Button } from '../ui/Button';
 import { SelectInput, TextInput } from '../ui/Field';
+import { CategoryPicker } from './CategoryPicker';
 
 const CHANNEL_KEY = 'tuanzi.payChannel.v1';
+const CHANNEL_OPTIONS = ['微信', '支付宝', '储蓄卡', '信用卡', '现金'];
 
 interface BillFormProps {
   open: boolean;
@@ -45,7 +47,7 @@ export function BillForm({ open, bill, categories, busy, error, onClose, onSave 
       ?? '');
     setOccurredOn(bill?.occurredOn ?? todayInShanghai());
     setNote(bill?.note ?? '');
-    setPayChannel(bill ? (bill.payChannel ?? '') : (localStorage.getItem(CHANNEL_KEY) ?? ''));
+    setPayChannel(bill ? (bill.payChannel ?? '微信') : (localStorage.getItem(CHANNEL_KEY) ?? '微信'));
     setConfirmFuture(false);
     setLocalError(null);
   }, [open, bill]);
@@ -83,6 +85,10 @@ export function BillForm({ open, bill, categories, busy, error, onClose, onSave 
     onSave(input);
   };
 
+  const channelOptions = !payChannel || CHANNEL_OPTIONS.includes(payChannel)
+    ? CHANNEL_OPTIONS
+    : [...CHANNEL_OPTIONS, payChannel];
+
   return (
     <Dialog
       open={open}
@@ -110,12 +116,13 @@ export function BillForm({ open, bill, categories, busy, error, onClose, onSave 
           autoFocus
           onChange={(event) => setAmount(event.target.value)}
         />
-        <SelectInput label="类型" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-          <option value="">请选择类型</option>
-          {choices.map((category) => (
-            <option key={category.id} value={category.id}>{category.name}</option>
-          ))}
-        </SelectInput>
+        <CategoryPicker
+          label="类型"
+          value={categoryId}
+          categories={choices}
+          placeholder="请选择类型"
+          onChange={setCategoryId}
+        />
         <TextInput label="日期" type="date" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} />
         <TextInput
           label="备注"
@@ -124,13 +131,11 @@ export function BillForm({ open, bill, categories, busy, error, onClose, onSave 
           placeholder="这一笔是为什么？"
           onChange={(event) => setNote(event.target.value)}
         />
-        <TextInput
-          label="支付渠道"
-          value={payChannel}
-          maxLength={10}
-          placeholder="微信 / 支付宝 / 现金"
-          onChange={(event) => updateChannel(event.target.value)}
-        />
+        <SelectInput label="支付渠道" value={payChannel} onChange={(event) => updateChannel(event.target.value)}>
+          {channelOptions.map((channel) => (
+            <option key={channel} value={channel}>{channel}</option>
+          ))}
+        </SelectInput>
         {occurredOn > todayInShanghai() ? (
           <label className="check-row">
             <input type="checkbox" checked={confirmFuture} onChange={(event) => setConfirmFuture(event.target.checked)} />

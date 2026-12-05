@@ -33,7 +33,8 @@ test('ranks categories, compares arbitrary periods in one row and supports yearl
     await page.goto('/bills?new=1');
     const dialog = page.getByRole('dialog', { name: '记一笔' });
     await dialog.getByLabel('金额').fill(amount);
-    await dialog.getByLabel('类型').selectOption({ label: category });
+    await dialog.getByLabel('类型').click();
+    await dialog.getByRole('option', { name: category }).click();
     await dialog.getByLabel('日期').fill(date);
     await dialog.getByLabel('备注').fill(note);
     await dialog.getByRole('button', { name: '保存账单' }).click();

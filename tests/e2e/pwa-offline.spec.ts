@@ -7,7 +7,8 @@ test('serves a cached read-only snapshot offline and rejects writes', async ({ p
   await page.goto('/bills?new=1');
   const dialog = page.getByRole('dialog', { name: '记一笔' });
   await dialog.getByLabel('金额').fill('18.00');
-  await dialog.getByLabel('类型').selectOption({ label: '其他' });
+  await dialog.getByLabel('类型').click();
+  await dialog.getByRole('option', { name: '其他' }).click();
   await dialog.getByLabel('备注').fill(note);
   await dialog.getByRole('button', { name: '保存账单' }).click();
   await expect(page.getByRole('button', { name: new RegExp(note) })).toBeVisible();

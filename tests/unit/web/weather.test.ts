@@ -3,6 +3,7 @@ import {
   describeWeather,
   formatTempRange,
   loadWeather,
+  shortCityName,
   type WeatherInfo,
 } from '../../../apps/web/src/features/weather/api';
 
@@ -75,6 +76,14 @@ describe('weather helpers', () => {
   it('rounds temperature ranges in celsius without decimals', () => {
     expect(formatTempRange(3.2, 9.8)).toBe('3℃~10℃');
     expect(formatTempRange(-2.6, 4.4)).toBe('-3℃~4℃');
+  });
+
+  it('drops the trailing 市 from the weather city', () => {
+    expect(shortCityName('上海市')).toBe('上海');
+    expect(shortCityName('呼和浩特市')).toBe('呼和浩特');
+    expect(shortCityName('北京市')).toBe('北京');
+    expect(shortCityName('上海')).toBe('上海');
+    expect(shortCityName('市')).toBe('市');
   });
 });
 

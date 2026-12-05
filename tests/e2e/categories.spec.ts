@@ -51,7 +51,8 @@ test('deleting a used category moves its bills to the same-direction other', asy
   await page.goto('/bills?new=1');
   const billDialog = page.getByRole('dialog', { name: '记一笔' });
   await billDialog.getByLabel('金额').fill('30.00');
-  await billDialog.getByLabel('类型').selectOption({ label: '旅行' });
+  await billDialog.getByLabel('类型').click();
+  await billDialog.getByRole('option', { name: '旅行' }).click();
   await billDialog.getByLabel('备注').fill(note);
   await billDialog.getByRole('button', { name: '保存账单' }).click();
   await expect(page.getByRole('status')).toContainText('记下了');

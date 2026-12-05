@@ -79,6 +79,10 @@ export function formatTempRange(min: number, max: number): string {
   return `${Math.round(min)}℃~${Math.round(max)}℃`;
 }
 
+export function shortCityName(city: string): string {
+  return city.length > 1 && city.endsWith('市') ? city.slice(0, -1) : city;
+}
+
 interface GeoCache {
   lat: number;
   lon: number;

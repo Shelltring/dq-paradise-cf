@@ -47,17 +47,18 @@ test.describe('local weather', () => {
       }));
 
       await page.goto('/');
-      const weather = page.getByRole('button', { name: '上海市天气详情' });
-      await expect(weather).toContainText('上海市');
+      const weather = page.getByRole('button', { name: '上海天气详情' });
+      await expect(weather.locator('.weather-pill__city')).toHaveText('上海');
       await expect(weather).toContainText('小雨');
       await expect(weather).toContainText('3℃~10℃');
 
       const weatherBox = await weather.boundingBox();
-      const monthBox = await page.getByLabel('概览月份').boundingBox();
+      const monthBox = await page.locator('.month-switcher').boundingBox();
       expect(weatherBox).not.toBeNull();
       expect(monthBox).not.toBeNull();
       if (weatherBox && monthBox) {
         expect(weatherBox.x).toBeGreaterThan(monthBox.x);
+        expect(Math.abs(weatherBox.height - monthBox.height)).toBeLessThan(2);
         const center = (box: { y: number; height: number }) => box.y + box.height / 2;
         expect(Math.abs(center(weatherBox) - center(monthBox))).toBeLessThan(12);
       }

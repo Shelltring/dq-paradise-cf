@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatTempRange, loadWeather, type WeatherInfo } from '../../features/weather/api';
+import { formatTempRange, loadWeather, shortCityName, type WeatherInfo } from '../../features/weather/api';
 import { Dialog } from '../ui/Dialog';
 import { WeatherDetail } from './WeatherDetail';
 
@@ -18,16 +18,17 @@ export function WeatherWidget() {
   }, []);
 
   if (!weather) return null;
+  const city = shortCityName(weather.city);
   return (
     <>
       <button
         type="button"
         className="weather-pill"
-        aria-label={`${weather.city}天气详情`}
+        aria-label={`${city}天气详情`}
         onClick={() => setOpen(true)}
       >
         <span className="weather-pill__text">
-          <span className="weather-pill__city" title={weather.city}>{weather.city}</span>
+          <span className="weather-pill__city" title={weather.city}>{city}</span>
           <span className="weather-pill__desc">{weather.label}</span>
         </span>
         <strong className="weather-pill__temp">{formatTempRange(weather.min, weather.max)}</strong>

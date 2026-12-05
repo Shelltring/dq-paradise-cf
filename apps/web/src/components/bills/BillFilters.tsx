@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { BillListQuery, Category } from '@tuanzi/shared';
 import { todayInShanghai } from '@tuanzi/shared';
 import { lastDaysRange, thisYearRange } from '../../features/bills/format';
+import { CategoryPicker } from './CategoryPicker';
 
 export function BillFilters({ query, categories, onChange }: {
   query: BillListQuery;
@@ -85,13 +86,14 @@ export function BillFilters({ query, categories, onChange }: {
               <option value="">全部</option>
             </select>
           </label>
-          <label>
-            <span>类型</span>
-            <select value={query.categoryId ?? ''} onChange={(event) => update('categoryId', event.target.value || undefined)}>
-              <option value="">全部类型</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-          </label>
+          <CategoryPicker
+            label="类型"
+            value={query.categoryId ?? ''}
+            categories={categories}
+            placeholder="全部类型"
+            allowEmpty
+            onChange={(value) => update('categoryId', value || undefined)}
+          />
           <label className="bill-filter-note">
             <span>备注关键词</span>
             <input
