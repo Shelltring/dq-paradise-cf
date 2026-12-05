@@ -22,6 +22,8 @@ export interface WeatherInfo {
 
 const GEO_CACHE_KEY = 'tuanzi.geo.v1';
 const GEO_TTL_MS = 2 * 60 * 60 * 1000;
+const WEATHER_CACHE_KEY = 'tuanzi.weather.v1';
+const WEATHER_TTL_MS = 30 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 5000;
 
 async function requestJson(url: string): Promise<unknown> {
@@ -113,6 +115,48 @@ function writeGeoCache(geo: GeoCache): void {
     localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geo));
   } catch {
     // 存储不可用时忽略，下次重新定位
+  }
+}
+
+interface WeatherCache {
+  savedAt: number;
+  day: string;
+  data: WeatherInfo;
+}
+
+function shanghaiDay(now: number): string {
+  return new Date(now).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+}
+
+function readWeatherCache(now: number): WeatherInfo | null {
+  try {
+    const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<WeatherCache>;
+    if (
+      typeof parsed.savedAt !== 'number'
+      || typeof parsed.day !== 'string'
+      || !parsed.data
+      || now - parsed.savedAt > WEATHER_TTL_MS
+      || parsed.day !== shanghaiDay(now)
+    ) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeWeatherCache(now: number, data: WeatherInfo): void {
+  try {
+    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+      savedAt: now,
+      day: shanghaiDay(now),
+      data,
+    }));
+  } catch {
+    // 存储不可用时忽略，下次重新请求
   }
 }
 
@@ -265,6 +309,8 @@ async function fetchWeather(lat: number, lon: number): Promise<{
 }
 
 export async function loadWeather(now = Date.now()): Promise<WeatherInfo | null> {
+  const cachedWeather = readWeatherCache(now);
+  if (cachedWeather) return cachedWeather;
   let geo = readGeoCache(now);
   if (!geo) {
     const location = await ipLocation();
@@ -280,7 +326,7 @@ export async function loadWeather(now = Date.now()): Promise<WeatherInfo | null>
   }
   const weather = await fetchWeather(geo.lat, geo.lon);
   if (!weather) return null;
-  return {
+  const info: WeatherInfo = {
     city: geo.city ?? '当前位置',
     label: describeWeather(weather.code),
     min: weather.min,
@@ -288,4 +334,6 @@ export async function loadWeather(now = Date.now()): Promise<WeatherInfo | null>
     hourly: weather.hourly,
     daily: weather.daily,
   };
+  writeWeatherCache(now, info);
+  return info;
 }

@@ -17,8 +17,13 @@ export function BillList({ bills, categories, onSelect }: {
             <button
               type="button"
               className="bill-row"
-              aria-label={`查看账单：${label} ${formatMoney(bill.amountCents)}`}
-              onClick={() => onSelect(bill)}
+              aria-label={`编辑账单：${label} ${formatMoney(bill.amountCents)}`}
+              onDoubleClick={() => onSelect(bill)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                onSelect(bill);
+              }}
             >
               <span
                 className="bill-row__dot"

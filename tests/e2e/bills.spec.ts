@@ -65,23 +65,28 @@ test('creates, edits and deletes a bill on mobile', async ({ page }) => {
 
   await page.goto('/bills');
   await page.evaluate(() => localStorage.setItem('tuanzi.payChannel.v1', '支付宝'));
-  await page.getByRole('button', { name: new RegExp(note) }).click();
-  await page.getByRole('button', { name: '编辑' }).click();
+  const billRow = page.getByRole('button', { name: new RegExp(note) });
+  await billRow.click();
+  await expect(page.getByRole('dialog', { name: '账单详情' })).toHaveCount(0);
+  await billRow.dblclick();
+  await page.getByRole('button', { name: '编辑', exact: true }).click();
   await page.getByLabel('金额').fill('20.00');
   await page.getByRole('button', { name: '保存账单' }).click();
   await expect(page.getByText('¥20.00').first()).toBeVisible();
 
-  await page.getByRole('button', { name: new RegExp(note) }).click();
+  await page.getByRole('button', { name: new RegExp(note) }).dblclick();
   await expect(page.getByRole('dialog', { name: '账单详情' })).toContainText('微信');
   await page.getByRole('button', { name: '删除' }).click();
   await page.getByRole('button', { name: '确认删除' }).click();
   await expect(page.getByRole('button', { name: new RegExp(note) })).toHaveCount(0);
 });
 
-test('keeps the last payment channel for the next bill', async ({ page }) => {
+test('closes the dialog from the backdrop and keeps the last payment channel', async ({ page }) => {
   await page.goto('/bills?new=1');
+  const dialog = page.getByRole('dialog', { name: '记一笔' });
   await page.getByLabel('支付渠道').fill('支付宝');
-  await page.getByRole('button', { name: '取消' }).click();
+  await page.mouse.click(6, 6);
+  await expect(dialog).toBeHidden();
   await page.goto('/bills?new=1');
   await expect(page.getByLabel('支付渠道')).toHaveValue('支付宝');
 });

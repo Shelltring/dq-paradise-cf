@@ -3,6 +3,7 @@ import {
   describeWeather,
   formatTempRange,
   loadWeather,
+  type WeatherInfo,
 } from '../../../apps/web/src/features/weather/api';
 
 const weatherPayload = {
@@ -206,5 +207,66 @@ describe('loadWeather', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('weather cache', () => {
+  const now = Date.UTC(2026, 11, 4, 4, 0, 0);
+  const cached: WeatherInfo = {
+    city: '上海市',
+    label: '小雨',
+    min: 3,
+    max: 9,
+    hourly: [{ time: '2026-12-04T00:00', temp: 5, code: 61 }],
+    daily: [{ date: '2026-12-04', code: 61, min: 3, max: 9 }],
+  };
+
+  it('reuses cached weather within thirty minutes on the same day', async () => {
+    const fetchMock = stubFetch({});
+    localStorage.setItem('tuanzi.weather.v1', JSON.stringify({
+      savedAt: now - 10 * 60 * 1000,
+      day: '2026-12-04',
+      data: cached,
+    }));
+
+    await expect(loadWeather(now)).resolves.toEqual(cached);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refreshes cached weather after thirty minutes', async () => {
+    localStorage.setItem('tuanzi.geo.v1', JSON.stringify({
+      lat: 31.23,
+      lon: 121.47,
+      city: '上海市',
+      savedAt: now - 1_000,
+    }));
+    localStorage.setItem('tuanzi.weather.v1', JSON.stringify({
+      savedAt: now - 31 * 60 * 1000,
+      day: '2026-12-04',
+      data: { ...cached, label: '旧天气' },
+    }));
+    const fetchMock = stubFetch({ weather: weatherPayload });
+
+    await expect(loadWeather(now)).resolves.toMatchObject({ label: '小雨' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('api.open-meteo.com');
+  });
+
+  it('refreshes cached weather when the day has changed', async () => {
+    localStorage.setItem('tuanzi.geo.v1', JSON.stringify({
+      lat: 31.23,
+      lon: 121.47,
+      city: '上海市',
+      savedAt: now - 1_000,
+    }));
+    localStorage.setItem('tuanzi.weather.v1', JSON.stringify({
+      savedAt: now - 60 * 1000,
+      day: '2026-12-03',
+      data: { ...cached, label: '昨天天气' },
+    }));
+    const fetchMock = stubFetch({ weather: weatherPayload });
+
+    await expect(loadWeather(now)).resolves.toMatchObject({ label: '小雨' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

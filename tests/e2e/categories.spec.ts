@@ -65,6 +65,6 @@ test('deleting a used category moves its bills to the same-direction other', asy
   await expect(page.getByRole('article', { name: '旅行' })).toHaveCount(0);
 
   await page.goto('/bills');
-  await page.getByRole('button', { name: new RegExp(note) }).click();
+  await page.getByRole('button', { name: new RegExp(note) }).dblclick();
   await expect(page.getByRole('dialog', { name: '账单详情' })).toContainText('其他');
 });

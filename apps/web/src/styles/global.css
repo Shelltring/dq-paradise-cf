@@ -877,6 +877,7 @@ svg {
   background: var(--color-surface);
   grid-template-columns: 10px minmax(0, 1fr) auto;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: var(--shadow-card);
 }
 
